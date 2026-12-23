@@ -7,5 +7,11 @@
   "job-detail.pay": "$ {{ pay }}",
   "job-detail.location": "Location: {{ location }}",
   "job-detail.time": "Time: {{ time }}",
-  "job-detail.description": "Description:"
+  "job-detail.description": "Description:",
+  "job-detail.status.TO_POST": "Draft",
+  "job-detail.status.POSTING": "Open",
+  "job-detail.status.EXPIRED": "Expired",
+  "job-detail.status.IN_PROGRESS": "Ongoing",
+  "job-detail.status.DELAYED": "Delay",
+  "job-detail.status.COMPLETED": "Completed"
 }

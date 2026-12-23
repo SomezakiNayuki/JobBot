@@ -46,7 +46,7 @@ public class User {
     public List<Job> jobAccepted = new ArrayList<>();
 
     @JsonIgnore
-    @OneToOne
+    @OneToOne(mappedBy = "user", cascade = CascadeType.PERSIST)
     public Account account;
 
     /**
@@ -61,7 +61,14 @@ public class User {
         this.email = email;
         this.role = new Role();
         this.userProfile = new UserProfile();
-        this.account = new Account();
+        setAccount(new Account());
+    }
+
+    public void setAccount(Account account) {
+        this.account = account;
+        if (account != null) {
+            account.setUser(this);
+        }
     }
 
     public void setRole(Role role) {

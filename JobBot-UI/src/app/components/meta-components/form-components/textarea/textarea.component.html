@@ -1,4 +1,5 @@
 <textarea
+  #textarea
   [placeholder]="placeholder"
   class="form-control jb-textarea 
   {{ border ? 'jb-bdr-wth-1' : 'jb-bdr-wth-none' }}
@@ -9,5 +10,5 @@
   [style.width]="width"
   [style.height]="height"
   [value]="value"
-  (input)="onInput($event)"
+  (input)="value = textarea.value; onInput($event)"
 ></textarea>

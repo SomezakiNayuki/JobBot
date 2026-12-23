@@ -32,6 +32,18 @@ export class JobApiService extends BaseServerRoutesService {
     return this.getBaseServerURL() + this.BASE_URL + '/get/' + userId;
   }
 
+  public getGetCurrentJobsByUserIdURL(userId: number): string {
+    return `${this.getBaseServerURL()}${this.BASE_URL}/get/${userId}/accepted`;
+  }
+
+  public getAcceptJobURL(jobId: number): string {
+    return `${this.getBaseServerURL()}${this.BASE_URL}/accept/${jobId}`;
+  }
+
+  public getSetJobStatusURL(jobId: number): string {
+    return `${this.getBaseServerURL()}${this.BASE_URL}/setStatus/${jobId}`;
+  }
+
   public getGetJobDetailURL(id: number): string {
     return this.getBaseServerURL() + this.BASE_URL + '/get/' + id;
   }
@@ -53,5 +65,21 @@ export class JobApiService extends BaseServerRoutesService {
 
   public getGetJobImageURL(id: number): string {
     return this.getBaseServerURL() + this.BASE_URL + '/get/' + id + '/images';
+  }
+
+  public getCommentsURL(jobId: number): string {
+    return `${this.getBaseServerURL()}${this.BASE_URL}/get/${jobId}/comments`;
+  }
+
+  public getAddCommentURL(jobId: number): string {
+    return `${this.getBaseServerURL()}${this.BASE_URL}/addComment/${jobId}`;
+  }
+
+  public getDeleteCommentURL(
+    jobId: number,
+    userId: number,
+    commentId: number
+  ): string {
+    return `${this.getBaseServerURL()}${this.BASE_URL}/deleteComment/${jobId}/${userId}/${commentId}`;
   }
 }

@@ -25,7 +25,7 @@ public class Account {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private long accountNumber; // currently using accountNumber as primary key
+    private Long accountNumber; // Unassigned until banking details are provided.
 
     @NotNull
     private double accountBalance;

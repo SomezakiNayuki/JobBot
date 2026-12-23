@@ -4,6 +4,8 @@ import { filter, firstValueFrom, take } from 'rxjs';
 
 import { JobApiService } from 'src/app/services/server-routes/job-api/job-api.service';
 import Job from 'src/models/job.model';
+import JobStatusEnum from 'src/enums/job-status.enum';
+import { JobComment } from 'src/models/job-comment.model';
 import { JobActions } from '../store/actions/job/job.actions';
 import { Store } from '@ngrx/store';
 import Time from 'src/models/time.model';
@@ -67,10 +69,37 @@ export class JobService {
     return new Promise((resolve, reject) => {
       firstValueFrom(this.http.get(this.jobApi.getGetJobsURL()))
         .then((response) => {
-          return resolve(this.fromRestJobsToJobs(response as any[]));
+          const jobs = this.fromRestJobsToJobs(response as any[]);
+          return resolve(jobs.filter((job) => job.available !== false));
         })
         .catch((error) => reject(error));
     });
+  }
+
+  public async acceptJob(jobId: number, userId: number): Promise<void> {
+    await firstValueFrom(
+      this.http.post(this.jobApi.getAcceptJobURL(jobId), userId, {
+        withCredentials: true,
+      })
+    );
+    this.store.dispatch(JobActions.fetchJobs());
+    this.store.dispatch(JobActions.fetchMyCurrentJobs({ userId }));
+  }
+
+  public async setJobStatus(
+    jobId: number,
+    status: JobStatusEnum
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.post(
+        this.jobApi.getSetJobStatusURL(jobId),
+        { status },
+        {
+          withCredentials: true,
+        }
+      )
+    );
+    this.store.dispatch(JobActions.jobStatusUpdated({ jobId, status }));
   }
 
   public async deleteJob(id: number): Promise<any> {
@@ -102,6 +131,18 @@ export class JobService {
     });
   }
 
+  public getCurrentJobsByUserId(userId: number): Promise<Job[]> {
+    return new Promise((resolve, reject) => {
+      firstValueFrom(
+        this.http.get(this.jobApi.getGetCurrentJobsByUserIdURL(userId))
+      )
+        .then((response) => {
+          return resolve(this.fromRestJobsToJobs(response as any[]));
+        })
+        .catch((error) => reject(error));
+    });
+  }
+
   public uploadImage(id: number, image: File): Promise<any> {
     let imageFilePayload: FormData = new FormData();
     imageFilePayload.append('file', image);
@@ -119,6 +160,39 @@ export class JobService {
 
   public getJobImages(id: number): Promise<any> {
     return firstValueFrom(this.http.get(this.jobApi.getGetJobImageURL(id)));
+  }
+
+  public getComments(jobId: number): Promise<JobComment[]> {
+    return firstValueFrom(
+      this.http.get<JobComment[]>(this.jobApi.getCommentsURL(jobId))
+    );
+  }
+
+  public async addComment(
+    jobId: number,
+    authorId: number,
+    content: string,
+    replyToUserId?: number
+  ): Promise<JobComment> {
+    const response = await firstValueFrom(
+      this.http.post<{ payload: JobComment }>(
+        this.jobApi.getAddCommentURL(jobId),
+        { authorId, content, replyToUserId },
+        { withCredentials: true }
+      )
+    );
+    return response.payload;
+  }
+
+  public deleteComment(jobId: number, userId: number, commentId: number) {
+    return firstValueFrom(
+      this.http.delete(
+        this.jobApi.getDeleteCommentURL(jobId, userId, commentId),
+        {
+          withCredentials: true,
+        }
+      )
+    );
   }
 
   private fromRestJobsToJobs(jobs: any[]): Job[] {

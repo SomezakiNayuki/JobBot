@@ -15,11 +15,11 @@ public class JobComment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
 
-    @OneToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")
     public User author;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "reply_to_user_id")
     public User replyToUser;
 
@@ -34,7 +34,7 @@ public class JobComment {
     public JobComment() {
     }
 
-    public JobComment(String content, Job job, User replyToUser, User author) {
+    public JobComment(String content, Job job, User author, User replyToUser) {
         this.content = content;
         this.job = job;
         this.replyToUser = replyToUser;

@@ -1,0 +1,12 @@
+{
+  "job-comment.form.placeholder": "Add a comment",
+  "job-comment.form.post.button": "Add",
+  "job-comment.reply": "Reply",
+  "job-comment.delete": "Delete comment",
+  "job-comment.replied": "{{author}} replied to {{recipient}}: {{content}}",
+  "job-comment.error.load": "Could not load comments. Reopen the job to try again.",
+  "job-comment.error.save": "Could not post your comment. Please try again.",
+  "job-comment.error.delete": "Could not delete this comment. Please try again.",
+  "job-comment.error.session": "Please sign in again to manage comments.",
+  "job-comment.error.length": "Comments can be up to 255 characters."
+}

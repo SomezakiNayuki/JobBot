@@ -7,6 +7,10 @@
     <jb-job-detail
       [job]="job"
       [editMode]="editMode"
+      [canChangeStatus]="canChangeStatus"
+      [pending]="pending"
+      [actionError]="actionError"
+      (statusChange)="changeStatus($event)"
       (onSubmitSuccess)="onUploadImage($event)"
       [submitFunction]="submitFunction"
     ></jb-job-detail>
@@ -23,7 +27,9 @@
       </button>
     </ng-container>
     <button
-      *ngIf="!editMode && !viewOnlyMode"
+      *ngIf="canAccept"
+      [disabled]="pending"
+      (click)="acceptJob()"
       class="btn btn-primary jb-job-accept-button btn-lg active jb-navbar-btn jb-btn-l jb-bg-clr-green jb-ft-pst-ctr jb-bdr-r-10"
     >
       <div class="jb-sd-ft">

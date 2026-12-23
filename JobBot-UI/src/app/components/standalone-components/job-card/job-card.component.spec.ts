@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
+import { JobService } from 'src/app/services/job.service';
 
 import { JobCardComponent } from 'src/app/components/standalone-components/job-card/job-card.component';
 import { JobCardModalComponent } from 'src/app/components/standalone-components/job-card-modal/job-card-modal.component';
@@ -12,7 +13,7 @@ describe('JobCardComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [JobCardComponent],
-      providers: [provideMockStore({})],
+      providers: [provideMockStore({}), { provide: JobService, useValue: {} }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobCardComponent);

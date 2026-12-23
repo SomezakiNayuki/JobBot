@@ -60,6 +60,19 @@ public class Job {
     @JoinColumn(name = "employee_id")
     private User employee;
 
+    public Long getEmployerId() {
+        return employer == null ? null : employer.getId();
+    }
+
+    public Long getEmployeeId() {
+        return employee == null ? null : employee.getId();
+    }
+
+    public boolean isAvailable() {
+        // Existing postings were created without a status.
+        return employee == null && (jobStatusEnum == null || jobStatusEnum == JobStatusEnum.POSTING);
+    }
+
     @OneToOne
     @JoinColumn(name = "outcome_id")
     private Outcome outcome;
