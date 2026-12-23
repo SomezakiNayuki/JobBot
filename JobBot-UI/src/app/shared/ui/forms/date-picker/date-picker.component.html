@@ -1,0 +1,19 @@
+<input
+  type="text"
+  bsDatepicker
+  class="form-control jb-date-picker"
+  [placeholder]="placeholder"
+  [disabled]="disabled"
+  (blur)="onTouched()"
+  [class.jb-bdr-wth-1]="border"
+  [class.jb-bdr-wth-none]="!border"
+  [style.width]="width"
+  [style.height]="height"
+  [bsConfig]="{
+    showWeekNumbers: true,
+    dateInputFormat: 'YYYY-MM-DD',
+    adaptivePosition: true,
+  }"
+  [ngModel]="selectedDate"
+  (ngModelChange)="onDateChange($event)"
+/>

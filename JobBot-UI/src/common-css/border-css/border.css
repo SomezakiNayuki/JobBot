@@ -22,7 +22,14 @@
   border-width: 1px !important;
 }
 
-.jb-form-bdr-warning {
+:is(
+    jb-input,
+    jb-textarea,
+    jb-dropdown,
+    jb-date-picker,
+    jb-time-picker
+  ).ng-invalid.ng-touched
+  > .form-control {
   border-width: 3px !important;
   border-color: red;
 }

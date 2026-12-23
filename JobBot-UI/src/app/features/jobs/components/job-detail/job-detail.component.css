@@ -1,0 +1,27 @@
+.jb-detail-description {
+  font-size: 200%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.jb-job-status-button {
+  width: 150px;
+  height: 70px;
+  font-size: 175%;
+}
+
+.jb-job-statuses-dropdown {
+  width: 190px;
+  z-index: 1;
+
+  position: absolute;
+
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: center;
+}
+
+.jb-detail-info {
+  font-size: 300%;
+}

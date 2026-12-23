@@ -10,10 +10,8 @@ export class AppComponent implements OnInit {
   constructor(private readonly translate: TranslateService) {}
 
   ngOnInit(): void {
-    // Set default language
     this.translate.setDefaultLang('en');
 
-    // Optionally use a specific language (fallback to default if not found)
     this.translate.use('en');
   }
 }

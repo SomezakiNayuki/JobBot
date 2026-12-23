@@ -1,0 +1,36 @@
+<jb-modal [closeDisabled]="pending" [template]="details"></jb-modal>
+
+<ng-template #details>
+  <jb-job-gallery [job]="job"></jb-job-gallery>
+  <div class="jb-modal-container-bar jb-bg-clr-navy"></div>
+  <div class="jb-job-detail-form-wrapper">
+    <div class="jb-job-detail-wrapper">
+      <jb-prompt
+        *ngIf="actionError"
+        [prompt]="actionError | translate"
+      ></jb-prompt>
+
+      <jb-job-detail
+        [job]="job"
+        [showStatus]="statusMode !== 'hidden'"
+        [canChangeStatus]="canChangeStatus"
+        [pending]="pending"
+        (statusChange)="changeStatus($event)"
+      >
+        <jb-job-comment [jobId]="job.id"></jb-job-comment>
+      </jb-job-detail>
+    </div>
+  </div>
+  <div class="jb-job-detail-func-group">
+    <button
+      *ngIf="canAccept"
+      [disabled]="pending"
+      (click)="acceptJob()"
+      class="btn btn-primary jb-job-accept-button btn-lg active jb-navbar-btn jb-btn-l jb-bg-clr-green jb-ft-pst-ctr jb-bdr-r-10"
+    >
+      <div class="jb-sd-ft">
+        {{ 'job-card-modal.job.button.accept' | translate }}
+      </div>
+    </button>
+  </div>
+</ng-template>

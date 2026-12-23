@@ -25,6 +25,35 @@ Before you start contribution, make sure you have read:
 - Jira github integration guide: https://dizzybot.atlassian.net/l/cp/KdbB5B1T
 - JobBot code style guide: https://dizzybot.atlassian.net/wiki/x/DQAP
 
+## UI structure
+
+The app uses standalone Angular components. Each component imports the controls it renders. `AppModule` configures routing, translation, HTTP and NgRx.
+
+| Directory under `src/app` | Responsibility |
+| --- | --- |
+| `layout/` | Navigation, sidebar and the main router outlet |
+| `shared/ui/` | Generic controls, forms, avatars, prompts and modals |
+| `features/auth/` | Login, registration, account requests and user state |
+| `features/jobs/pages/` | Dashboard, current jobs and posted jobs |
+| `features/jobs/components/` | Reusable cards, summaries, lists, filters, galleries and forms |
+| `features/jobs/dialogs/` | Viewing jobs, accepting work, changing status and editing |
+| `features/jobs/data-access/` and `features/jobs/store/` | Job requests, image transfers and NgRx state |
+
+### Reusing a job card
+
+Import `JobCardComponent` in the consuming component. Its `open` event lets the page choose what happens on click. A page that needs a details dialog can share one instance across the list.
+
+```html
+<jb-job-card
+  *ngFor="let job of jobs"
+  [job]="job"
+  (open)="details.show(job)"
+></jb-job-card>
+<jb-job-details-dialog #details statusMode="readonly"></jb-job-details-dialog>
+```
+
+For text alone, use `jb-job-summary`. To create or edit a job, use `JobEditorDialogComponent` and call `show()` or `show(job)`. The form can also be embedded directly through `jb-job-form`, which emits a typed draft on `save`.
+
 ## Development server
 
 Run `npm install` or `yarn install`(if yarn installed) to install all dependencies before starting.

@@ -1,0 +1,16 @@
+.jb-job-card {
+  width: 500px;
+  height: 500px;
+  border: 0px;
+  margin-top: 15px;
+}
+
+.jb-detail-card {
+  display: block;
+  position: relative;
+  width: 450px;
+  top: 255px;
+  left: 25px;
+  font-size: 65%;
+  text-align: left;
+}

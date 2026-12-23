@@ -1,0 +1,126 @@
+<nav
+  class="navbar navbar-expand-lg navbar-light bg-light jb-navbar jb-bg-clr-navy jb-ft-classic jb-sd-el"
+>
+  <!-- Brand -->
+  <div
+    *ngIf="user()"
+    class="jb-sidebar-menu-icon jb-btn-l-sqr jb-icon jb-i-menu jb-icon-teal"
+  ></div>
+  <a
+    (click)="isSideBarEnabled = !!user()"
+    class="jb-navbar-brand jb-ft-clr-teal jb-ft-remove-hyperlink-decoration"
+  >
+    {{
+      (user() ? 'main-page.navbar.greeting' : 'main-page.navbar.brand')
+        | translate: { username: user()?.username }
+    }}
+  </a>
+
+  <!-- AI search bar -->
+  <input
+    class="form-control jb-search jb-bdr-r-10 jb-ft-clr-grey"
+    [placeholder]="'main-page.navbar.searchBar' | translate"
+  />
+
+  <!-- Functional buttons -->
+  <a
+    *ngIf="user()"
+    (click)="editor.show()"
+    class="btn btn-primary btn-lg active jb-bdr-wth-none jb-navbar-btn jb-btn-l jb-bg-clr-grass jb-ft-pst-ctr"
+  >
+    <div class="jb-sd-ft">
+      {{ 'main-page.navbar.button.create' | translate }}
+    </div>
+  </a>
+  <a
+    *ngIf="!user()"
+    (click)="auth.show()"
+    class="btn btn-primary btn-lg active jb-navbar-btn jb-btn-l jb-bg-clr-grass jb-ft-pst-ctr"
+  >
+    <div class="jb-sd-ft">
+      {{ 'main-page.navbar.button.login' | translate }}
+    </div>
+  </a>
+</nav>
+
+<jb-auth-modal #auth></jb-auth-modal>
+<jb-job-editor-dialog #editor></jb-job-editor-dialog>
+
+<!-- Side bar -->
+<div
+  [class.visible]="isSideBarEnabled"
+  class="jb-sidebar jb-bg-clr-green jb-sd-el-inner jb-ft-normal jb-anmt-slide-from-left"
+>
+  <div class="jb-avatar">
+    <jb-avatar></jb-avatar>
+    <div class="jb-username">
+      <span>{{
+        'main-page.sidebar.username' | translate: { username: user()?.username }
+      }}</span>
+    </div>
+  </div>
+  <div class="jb-sidebar-btn">
+    <button
+      routerLink="/dashboard"
+      class="btn-lg jb-btn-block jb-sd-el jb-btn-clr-green jb-bdr-r-10"
+      routerLinkActive="jb-btn-clr-green-active"
+    >
+      <span class="jb-ft-clr-black">{{
+        'main-page.sidebar.button.dashboard' | translate
+      }}</span>
+    </button>
+    <button
+      class="btn-lg jb-btn-block jb-sd-el jb-btn-clr-green jb-mt-5 jb-bdr-r-10"
+    >
+      <span class="jb-ft-clr-black">{{
+        'main-page.sidebar.button.profile' | translate
+      }}</span>
+    </button>
+    <button
+      routerLink="/my-current-jobs"
+      class="btn-lg jb-btn-block jb-sd-el jb-btn-clr-green jb-mt-5 jb-bdr-r-10"
+      routerLinkActive="jb-btn-clr-green-active"
+    >
+      <span class="jb-ft-clr-black">{{
+        'main-page.sidebar.button.acceptedJobs' | translate
+      }}</span>
+    </button>
+    <button
+      routerLink="/my-posted-jobs"
+      class="btn-lg jb-btn-block jb-sd-el jb-btn-clr-green jb-mt-5 jb-bdr-r-10"
+      routerLinkActive="jb-btn-clr-green-active"
+    >
+      <span class="jb-ft-clr-black">{{
+        'main-page.sidebar.button.postedJobs' | translate
+      }}</span>
+    </button>
+    <button
+      class="btn-lg jb-btn-block jb-sd-el jb-btn-clr-green jb-mt-5 jb-bdr-r-10"
+    >
+      <span class="jb-ft-clr-black">{{
+        'main-page.sidebar.button.account' | translate
+      }}</span>
+    </button>
+  </div>
+  <div class="jb-sidebar-fn-btn">
+    <a
+      (click)="isSideBarEnabled = false"
+      class="btn btn-primary btn-lg active jb-sidebar-btn-collapse jb-btn-l-sqr jb-bdr-c jb-btn-clr-green jb-sd-el"
+    >
+      <div
+        class="jb-icon jb-i-fold-left jb-i-container-fold-left jb-icon-black"
+      ></div>
+    </a>
+    <a
+      (click)="logout()"
+      class="btn btn-primary btn-lg active jb-sidebar-btn-logoff jb-btn-l-sqr jb-bdr-c jb-btn-clr-pink jb-sd-el"
+    >
+      <div
+        class="jb-icon jb-i-sign-off jb-i-container-sign-off jb-icon-black"
+      ></div>
+    </a>
+  </div>
+</div>
+
+<!-- Main area -->
+<router-outlet></router-outlet>

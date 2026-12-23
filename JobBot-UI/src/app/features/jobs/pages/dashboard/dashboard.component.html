@@ -1,0 +1,13 @@
+<div *ngIf="jobs$ | async as jobs" class="jb-job-card-container">
+  <div class="jb-job-card-column-left">
+    <div *ngFor="let job of jobs.leftColumn">
+      <jb-job-card [job]="job" (open)="dialog.show(job)"></jb-job-card>
+    </div>
+  </div>
+  <div class="jb-job-card-column-right">
+    <div *ngFor="let job of jobs.rightColumn">
+      <jb-job-card [job]="job" (open)="dialog.show(job)"></jb-job-card>
+    </div>
+  </div>
+</div>
+<jb-job-details-dialog #dialog [allowAccept]="true"></jb-job-details-dialog>

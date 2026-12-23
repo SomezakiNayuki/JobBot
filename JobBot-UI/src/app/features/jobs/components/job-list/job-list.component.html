@@ -1,0 +1,30 @@
+<jb-jobs-filter (filtersChange)="applyFilters($event)"></jb-jobs-filter>
+<div class="jb-job-card-column">
+  <div class="jb-job-group" *ngFor="let row of rows; trackBy: trackJob">
+    <div class="jb-job-group-option">
+      <div class="jb-job-icon-text-container jb-ft-pst-ctr">
+        <div class="jb-btn-l-sqr jb-icon jb-i-dot jb-icon-black"></div>
+        <div class="jb-job-time-indicator-container">
+          <span class="jb-ft-classic jb-job-date">{{
+            row.job.time.toDateString()
+          }}</span>
+          <p class="jb-ft-classic jb-job-date">
+            {{ row.days < 0 ? 'Overdue by' : deadlineLabel }}
+            <span [class]="row.days < 2 ? 'jb-ft-clr-red' : 'jb-ft-clr-teal'">{{
+              row.days < 0 ? -row.days : row.days
+            }}</span>
+            days
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="jb-job-group-card">
+      <jb-job-card [job]="row.job" (open)="open.emit(row.job)"></jb-job-card>
+    </div>
+    <div *ngIf="actions" class="jb-job-group-option jb-job-icon-text-container">
+      <ng-container
+        *ngTemplateOutlet="actions; context: { $implicit: row.job }"
+      ></ng-container>
+    </div>
+  </div>
+</div>

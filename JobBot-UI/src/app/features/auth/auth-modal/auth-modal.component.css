@@ -1,0 +1,50 @@
+.jb-auth-form-wrapper {
+  position: absolute;
+  top: 32.5%;
+  left: 50%;
+  width: 675px;
+  padding: 5px;
+}
+
+.jb-auth-form {
+  display: block;
+  margin-top: 15px;
+  margin-bottom: 15px;
+}
+
+.jb-auth-submit-button {
+  border: none;
+  padding: 0px !important;
+  position: absolute;
+  bottom: 25px;
+  right: 25px;
+}
+
+.jb-auth-switch-button {
+  border: none;
+  padding: 0px !important;
+  position: absolute;
+  bottom: 25px;
+  right: 500px;
+}
+
+.jb-auth-func-group {
+  display: inline-block;
+}
+
+.jb-auth-container-bar {
+  width: 3px;
+  height: 810px;
+  position: absolute;
+  left: 45%;
+  top: 5%;
+}
+
+.jb-auth-logo {
+  width: 380px;
+  height: 380px;
+  position: absolute;
+  top: 25%;
+  left: 10%;
+  font-size: 100px;
+}

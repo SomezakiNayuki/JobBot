@@ -1,0 +1,43 @@
+<button
+  *ngIf="type === 'select'"
+  type="button"
+  class="form-control jb-dropdown"
+  [disabled]="disabled"
+  (blur)="onTouched()"
+  [class.jb-bdr-wth-1]="border"
+  [class.jb-bdr-wth-none]="!border"
+  [style.width]="width"
+  [style.height]="height"
+  (click)="collapsed = !collapsed"
+>
+  {{ value ? placeholder + ' ' + value : placeholder }}
+</button>
+<input
+  *ngIf="type === 'typeahead'"
+  #input
+  class="form-control jb-dropdown"
+  [placeholder]="placeholder"
+  [disabled]="disabled"
+  (blur)="onTouched()"
+  [class.jb-bdr-wth-1]="border"
+  [class.jb-bdr-wth-none]="!border"
+  [style.width]="width"
+  [style.height]="height"
+  [value]="value ?? ''"
+  (input)="onTyping(input.value)"
+/>
+<ul class="form-control jb-dropdown-list" *ngIf="!collapsed && !disabled">
+  <li
+    *ngFor="
+      let action of type === 'typeahead' ? filteredActionList : actionList
+    "
+  >
+    <button
+      type="button"
+      class="form-control jb-dropdown-item jb-bdr-wth-none jb-ft-remove-hyperlink-decoration"
+      (click)="select(action)"
+    >
+      {{ action }}
+    </button>
+  </li>
+</ul>
