@@ -10,6 +10,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import Job from 'src/models/job.model';
+import JobStatusEnum from 'src/enums/job-status.enum';
 
 @Component({
   selector: 'jb-job-detail',
@@ -26,6 +27,30 @@ export class JobDetailComponent implements OnInit {
   public job: Job;
   @Input()
   public submitFunction: Function | null = null;
+
+  @Input() canChangeStatus = false;
+  @Input() pending = false;
+  @Input() actionError = '';
+  @Output() statusChange = new EventEmitter<JobStatusEnum>();
+
+  readonly statuses = [
+    JobStatusEnum.IN_PROGRESS,
+    JobStatusEnum.DELAYED,
+    JobStatusEnum.COMPLETED,
+  ];
+
+  readonly statusColor: Record<JobStatusEnum, string> = {
+    TO_POST: 'navy',
+    POSTING: 'navy',
+    EXPIRED: 'red',
+    IN_PROGRESS: 'navy',
+    DELAYED: 'red',
+    COMPLETED: 'green',
+  };
+
+  get currentStatus(): JobStatusEnum {
+    return this.job?.jobStatusEnum ?? JobStatusEnum.POSTING;
+  }
 
   @Output()
   public onSubmitSuccess: EventEmitter<number> = new EventEmitter<number>();
@@ -94,24 +119,26 @@ export class JobDetailComponent implements OnInit {
   }
 
   public toggleStatusDropdown(): void {
+    if (this.isJobStatusViewOnly() || this.pending) return;
     this.isStatusDropdownOpen = !this.isStatusDropdownOpen;
   }
 
+  public selectStatus(status: JobStatusEnum): void {
+    if (this.isJobStatusViewOnly() || this.pending) return;
+    this.isStatusDropdownOpen = false;
+    this.statusChange.emit(status);
+  }
+
   public shouldDisplayJobStatus(): boolean {
-    switch (this.router.url) {
-      case '/dashboard':
-        return false;
-      default:
-        return true;
-    }
+    return (
+      this.router.url.startsWith('/my-current-jobs') ||
+      this.router.url.startsWith('/my-posted-jobs')
+    );
   }
 
   public isJobStatusViewOnly(): boolean {
-    switch (this.router.url) {
-      case '/my-posted-jobs':
-        return true;
-      default:
-        return false;
-    }
+    return (
+      !this.canChangeStatus || !this.router.url.startsWith('/my-current-jobs')
+    );
   }
 }

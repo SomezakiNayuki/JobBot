@@ -6,7 +6,8 @@ public enum JobStatusEnum {
     POSTING,
     EXPIRED,
     IN_PROGRESS,
-    COMPLETED
+    COMPLETED,
+    DELAYED
     ;
 
 }

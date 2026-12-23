@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Observable, Subject, takeUntil, tap, of } from 'rxjs';
+import { Observable, Subject, takeUntil, tap, map } from 'rxjs';
 
 import { calculateTimeDifferenceInDays, dateToTime } from 'src/app/utils/time.util';
 import Job from 'src/models/job.model';
@@ -15,7 +15,7 @@ import { UserSelectors } from 'src/app/store/selectors/user/user.selectors';
   styleUrls: ['./my-current-jobs.component.css']
 })
 export class MyCurrentJobsComponent {
-  public myCurrentJobs$: Observable<any>;
+  public myCurrentJobs$: Observable<Job[]>;
 
   private $destroy: Subject<void> = new Subject<void>();
 
@@ -44,7 +44,14 @@ export class MyCurrentJobsComponent {
   }
 
   public onFilteredJobs(filteredJobs: Job[]): void {
-    this.myCurrentJobs$ = of(filteredJobs);
+    const ids = new Set(filteredJobs.map((job) => job.id));
+    this.myCurrentJobs$ = this.store.select(JobSelectors.myCurrentJobs).pipe(
+      map((jobs) => jobs.filter((job) => ids.has(job.id)))
+    );
+  }
+
+  public trackJob(_: number, job: Job): number {
+    return job.id;
   }
 
   public onClearFilters(): void {

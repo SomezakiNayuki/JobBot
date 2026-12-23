@@ -6,7 +6,6 @@ import org.dizzybot.jobbot.controllers.general.responses.GeneralResponse;
 import org.dizzybot.jobbot.controllers.general.responses.ResponseStatusEnum;
 import org.dizzybot.jobbot.controllers.job.messages.JobControllerMessage;
 import org.dizzybot.jobbot.controllers.job.requests.Job;
-import org.dizzybot.jobbot.controllers.job.requests.JobComment;
 import org.dizzybot.jobbot.entities.JobImage;
 import org.dizzybot.jobbot.entities.User;
 import org.dizzybot.jobbot.enums.JobStatusEnum;
@@ -26,11 +25,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
+
+import static org.dizzybot.jobbot.controllers.user.UserController.SESSION_USER_ID;
 
 @RestController
 @RequestMapping("/api/job")
-@CrossOrigin(origins = "http://localhost:4200") // Dev config, to be deleted in PROD
+@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true")
 @Tag(name = "Job", description = "Job management endpoints")
 public class JobController {
 
@@ -153,22 +153,31 @@ public class JobController {
     @Operation(summary = "Accept a job", description = "Employee takes the ownership of the job and start working on it")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Job accepted successfully", content = @Content(schema = @Schema(implementation = GeneralResponse.class))),
-            @ApiResponse(responseCode = "500", description = "Job cannot be accepted due to same as poster", content = @Content(schema = @Schema(implementation = GeneralResponse.class)))
+            @ApiResponse(responseCode = "403", description = "The job poster cannot accept their own job"),
+            @ApiResponse(responseCode = "409", description = "Job is no longer available")
     })
     @PostMapping("/accept/{id}")
     public ResponseEntity<GeneralResponse> acceptJob(
             @Parameter(description = "ID of the job", required = true) @PathVariable Long id,
-            @Parameter(description = "ID of the user", required = true) @RequestBody Long userId) {
-        org.dizzybot.jobbot.entities.Job job = jobService.findById(id);
-        User employee = userService.findById(userId);
-
-        if (job.getEmployer().isSamePerson(employee)) {
-            return new ResponseEntity<>(new GeneralResponse(ResponseStatusEnum.ERROR, JobControllerMessage.JOB_CANNOT_BE_ACCEPTED_SAME_AS_POSTER.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+            @Parameter(description = "ID of the user", required = true) @RequestBody Long userId,
+            @SessionAttribute(name = SESSION_USER_ID, required = false) Long sessionUserId) {
+        if (sessionUserId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-
-        job.setEmployee(employee);
-        job.setJobStatusEnum(JobStatusEnum.IN_PROGRESS);
-        jobService.saveJob(job);
+        if (!sessionUserId.equals(userId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        org.dizzybot.jobbot.entities.Job job = jobService.findById(id);
+        User employee = userService.findById(sessionUserId);
+        if (job == null || employee == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (sessionUserId.equals(job.getEmployerId())) {
+            return new ResponseEntity<>(new GeneralResponse(ResponseStatusEnum.ERROR, JobControllerMessage.JOB_CANNOT_BE_ACCEPTED_SAME_AS_POSTER.getMessage()), HttpStatus.FORBIDDEN);
+        }
+        if (!jobService.acceptJob(id, employee)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
         return new ResponseEntity<>(new GeneralResponse(ResponseStatusEnum.SUCCESS, JobControllerMessage.JOB_ACCEPTED.getMessage()), HttpStatus.OK);
     }
 
@@ -179,58 +188,38 @@ public class JobController {
     })
     @GetMapping("/get/{userId}/accepted")
     public ResponseEntity<List<org.dizzybot.jobbot.entities.Job>> getJobsAcceptedByUserId(
-            @Parameter(description = "ID of the user", required = true) @RequestParam Long userId) {
+            @Parameter(description = "ID of the user", required = true) @PathVariable Long userId) {
         User user = userService.findById(userId);
         if (user == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        List<org.dizzybot.jobbot.entities.Job> jobs = user.getJobAccepted();
-        return new ResponseEntity<>(jobs, HttpStatus.OK);
+        return ResponseEntity.ok(jobService.getAcceptedJobs(userId));
     }
 
-    @Operation(summary = "Add a comment to a job", description = "User can post a comment to a job")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Comment added successfully", content = @Content(schema = @Schema(implementation = GeneralResponse.class))),
-    })
-    @PostMapping("/addComment/{id}")
-    public ResponseEntity<GeneralResponse> addComment(
-            @Parameter(description = "ID of the job", required = true) @PathVariable Long id,
-            @RequestBody JobComment comment) {
-        org.dizzybot.jobbot.entities.Job job = jobService.findById(id);
-        User author = userService.findById(comment.getAuthorId());
-        User replyToUser = userService.findById(comment.getReplyToUserId());
+    public record StatusRequest(JobStatusEnum status) {}
 
-        job.getComments().add(new org.dizzybot.jobbot.entities.JobComment(comment.getContent(), job, author, replyToUser));
-        jobService.saveJob(job);
-
-        return new ResponseEntity<>(new GeneralResponse(ResponseStatusEnum.SUCCESS, JobControllerMessage.COMMENT_ADDED.getMessage()), HttpStatus.OK);
-    }
-
-    @Operation(summary = "Delete a comment from a job", description = "User can delete a comment from a job if they are the author or the job poster")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Comment deleted successfully", content = @Content(schema = @Schema(implementation = GeneralResponse.class))),
-    })
-    @DeleteMapping("/deleteComment/{jobId}/{userId}/{commentId}")
-    public ResponseEntity<GeneralResponse> deleteComment(
-            @Parameter(description = "ID of the job", required = true) @PathVariable Long jobId,
-            @Parameter(description = "ID of the user", required = true) @PathVariable Long userId,
-            @Parameter(description = "ID of the comment", required = true) @PathVariable Long commentId) {
-        org.dizzybot.jobbot.entities.Job job = jobService.findById(jobId);
-        job.getComments().removeIf(comment -> comment.getId().equals(commentId) && (comment.getAuthor().getId().equals(userId) || job.getEmployer().getId().equals(userId)));
-        jobService.saveJob(job);
-
-        return new ResponseEntity<>(new GeneralResponse(ResponseStatusEnum.SUCCESS, JobControllerMessage.COMMENT_DELETED.getMessage()), HttpStatus.OK);
-    }
-
-    @Operation(summary = "Update job status", description = "Push job to status")
+    @Operation(summary = "Update the status of an assigned job")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Job status updated successfully", content = @Content(schema = @Schema(implementation = GeneralResponse.class))),
     })
     @PostMapping("/setStatus/{id}")
-    public ResponseEntity<GeneralResponse> setJobStatus(@RequestParam Long id, @RequestBody Map<String, Object> body) {
+    public ResponseEntity<GeneralResponse> setJobStatus(@PathVariable Long id, @RequestBody StatusRequest body,
+            @SessionAttribute(name = SESSION_USER_ID, required = false) Long sessionUserId) {
+        if (sessionUserId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         org.dizzybot.jobbot.entities.Job job = jobService.findById(id);
-        JobStatusEnum statusEnum = JobStatusEnum.valueOf((String) body.get("status"));
-        job.setJobStatusEnum(statusEnum);
+        if (job == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (!sessionUserId.equals(job.getEmployeeId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        if (body.status() != JobStatusEnum.IN_PROGRESS && body.status() != JobStatusEnum.DELAYED
+                && body.status() != JobStatusEnum.COMPLETED) {
+            return ResponseEntity.badRequest().build();
+        }
+        job.setJobStatusEnum(body.status());
         jobService.saveJob(job);
         return new ResponseEntity<>(new GeneralResponse(ResponseStatusEnum.SUCCESS, JobControllerMessage.JOB_STATUS_UPDATED.getMessage()), HttpStatus.OK);
     }

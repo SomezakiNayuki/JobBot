@@ -1,4 +1,8 @@
 {
   "job-card-modal.form.button.submission": "Post",
-  "job-card-modal.job.button.accept": "Accept"
+  "job-card-modal.job.button.accept": "Accept",
+  "job-card-modal.error.session": "Please sign in again to manage this job.",
+  "job-card-modal.error.unavailable": "This job is no longer available.",
+  "job-card-modal.error.accept": "Could not accept this job. Please try again.",
+  "job-card-modal.error.status": "Could not update this job. Please try again."
 }

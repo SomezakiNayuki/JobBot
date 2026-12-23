@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import DashboardJobs from 'src/common-types/dashboard-jobs.type';
 
 import Job from 'src/models/job.model';
+import JobStatusEnum from 'src/enums/job-status.enum';
 
 const fetchJobs = createAction('[job][fetch]');
 
@@ -30,7 +31,13 @@ const fetchMyCurrentJobsSuccess = createAction(
   props<{ myCurrentJobs: Job[] }>()
 );
 
+const jobStatusUpdated = createAction(
+  '[job][statusUpdated]',
+  props<{ jobId: number; status: JobStatusEnum }>()
+);
+
 export const JobActions = {
+  jobStatusUpdated,
   fetchJobs,
   fetchJobsSuccess,
   fetchMyPostedJobs,

@@ -31,7 +31,7 @@ describe('UserService', () => {
           useValue: {
             dispatch: jasmine.createSpy(),
           },
-        }
+        },
       ],
     });
     service = TestBed.inject(UserService);
@@ -51,7 +51,11 @@ describe('UserService', () => {
 
       service.registerUser({});
 
-      expect(http.post).toHaveBeenCalledWith('testUrl', {});
+      expect(http.post).toHaveBeenCalledWith(
+        'testUrl',
+        {},
+        { withCredentials: true }
+      );
       expect(userApi.getCreateUserURL).toHaveBeenCalled();
     });
   });
@@ -62,7 +66,11 @@ describe('UserService', () => {
 
       service.authenticateUser({});
 
-      expect(http.post).toHaveBeenCalledWith('testUrl', {});
+      expect(http.post).toHaveBeenCalledWith(
+        'testUrl',
+        {},
+        { withCredentials: true }
+      );
       expect(userApi.getAuthenticateUserURL).toHaveBeenCalled();
     });
   });
@@ -87,6 +95,9 @@ describe('UserService', () => {
     it('should set user to null', () => {
       service.logout();
 
+      expect(http.post).toHaveBeenCalledWith(userApi.getLogoutURL(), null, {
+        withCredentials: true,
+      });
       expect(store.dispatch).toHaveBeenCalledWith(UserActions.clearUser());
     });
   });
@@ -94,7 +105,9 @@ describe('UserService', () => {
   describe('getUser$', () => {
     it('should return user', () => {
       const spy = jasmine.createSpy();
-      store.select = jasmine.createSpy().and.returnValue(of({ username: 'test' }));
+      store.select = jasmine
+        .createSpy()
+        .and.returnValue(of({ username: 'test' }));
 
       service.getUser$().subscribe(spy);
       expect(spy).toHaveBeenCalledWith({ username: 'test' });

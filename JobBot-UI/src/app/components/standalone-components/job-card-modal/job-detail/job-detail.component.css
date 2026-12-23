@@ -48,7 +48,8 @@
 
 .jb-job-statuses-dropdown {
   width: 190px;
-  
+  z-index: 1;
+
   position: absolute;
 
   display: flex;

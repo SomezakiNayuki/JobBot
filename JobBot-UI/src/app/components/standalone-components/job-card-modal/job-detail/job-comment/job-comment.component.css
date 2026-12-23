@@ -10,14 +10,22 @@
 }
 
 .jb-job-comment {
+  overflow-wrap: anywhere;
   width: 90%;
   position: relative;
   left: 1.5%;
 }
 
-.jb-comment-btn {
+.jb-comment-btn,
+.jb-comment-spacer {
   height: 50px;
   width: 50px;
+}
+
+.jb-comment-btn {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
   position: relative;
   top: 5px;
   cursor: pointer;

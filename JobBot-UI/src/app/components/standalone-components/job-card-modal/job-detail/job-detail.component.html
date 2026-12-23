@@ -39,29 +39,45 @@
     </div>
   </form>
   <ng-container *ngIf="!editMode">
+    <jb-prompt
+      *ngIf="actionError"
+      [prompt]="actionError | translate"
+    ></jb-prompt>
     <ng-container *ngIf="!jobCardMode && shouldDisplayJobStatus()">
-      <a
-        class="btn jb-bdr-wth-none jb-bg-clr-green jb-job-status-button jb-ft-pst-ctr jb-mt-5 jb-mb-5"
+      <button
+        type="button"
+        class="btn jb-bdr-wth-none jb-bg-clr-{{
+          statusColor[currentStatus]
+        }} jb-job-status-button jb-ft-pst-ctr jb-mt-5 jb-mb-5"
+        [disabled]="pending || isJobStatusViewOnly()"
+        [attr.aria-expanded]="isStatusDropdownOpen"
         (click)="toggleStatusDropdown()"
       >
-        <span class="jb-sd-ft jb-ft-classic jb-ft-clr-white">Completed</span>
-      </a>
+        <span class="jb-sd-ft jb-ft-classic jb-ft-clr-white">{{
+          'job-detail.status.' + currentStatus | translate
+        }}</span>
+      </button>
 
       <div
         class="jb-job-statuses-dropdown jb-anmt-dropdown jb-bg-clr-grey jb-sd-el jb-bdr-r-10 jb-mt-5 jb-mb-5"
         [ngStyle]="{ height: isStatusDropdownOpen ? '190px' : '0px' }"
+        [attr.inert]="isStatusDropdownOpen ? null : ''"
         *ngIf="!isJobStatusViewOnly()"
       >
-        <a
-          class="btn jb-bdr-wth-none jb-bg-clr-navy jb-job-status-button jb-ft-pst-ctr jb-mt-5 jb-mb-5"
-        >
-          <span class="jb-sd-ft jb-ft-classic jb-ft-clr-white">Ongoing</span>
-        </a>
-        <a
-          class="btn jb-bdr-wth-none jb-bg-clr-red jb-job-status-button jb-ft-pst-ctr jb-mt-5 jb-mb-5"
-        >
-          <span class="jb-sd-ft jb-ft-classic jb-ft-clr-white">Delay</span>
-        </a>
+        <ng-container *ngFor="let status of statuses">
+          <button
+            *ngIf="status !== currentStatus"
+            type="button"
+            class="btn jb-bdr-wth-none jb-bg-clr-{{
+              statusColor[status]
+            }} jb-job-status-button jb-ft-pst-ctr jb-mt-5 jb-mb-5"
+            (click)="selectStatus(status)"
+          >
+            <span class="jb-sd-ft jb-ft-classic jb-ft-clr-white">{{
+              'job-detail.status.' + status | translate
+            }}</span>
+          </button>
+        </ng-container>
       </div>
     </ng-container>
 
@@ -86,14 +102,9 @@
       </p>
     </ng-container>
 
-    <ng-container *ngIf="!jobCardMode && !editMode">
-      <jb-job-comment [postMode]="false"></jb-job-comment>
-      <jb-job-comment [postMode]="false"></jb-job-comment>
-      <jb-job-comment [postMode]="false"></jb-job-comment>
-      <jb-job-comment [postMode]="false"></jb-job-comment>
-      <jb-job-comment [postMode]="false"></jb-job-comment>
-
-      <jb-job-comment></jb-job-comment>
-    </ng-container>
+    <jb-job-comment
+      *ngIf="!jobCardMode && job?.id"
+      [jobId]="job.id"
+    ></jb-job-comment>
   </ng-container>
 </div>

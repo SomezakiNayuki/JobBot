@@ -6,7 +6,7 @@
 </jb-jobs-filter>
 
 <div class="jb-job-card-column">
-  <ng-container *ngFor="let job of myCurrentJobs$ | async as myCurrentJobs">
+  <ng-container *ngFor="let job of myCurrentJobs$ | async; trackBy: trackJob">
     <div class="jb-current-job-group">
       <div class="jb-current-job-group-option">
         <div class="jb-current-job-icon-text-container jb-ft-pst-ctr">

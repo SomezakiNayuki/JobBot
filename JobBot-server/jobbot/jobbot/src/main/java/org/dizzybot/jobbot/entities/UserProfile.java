@@ -26,7 +26,7 @@ public class UserProfile {
 
     public String phone;
 
-    @Min(18)
+//    @Min(18)
     @Max(100)
     public int age;
 

@@ -12,6 +12,9 @@ export default class Job {
   public pay: number;
   public time: Time;
   public jobStatusEnum: JobStatusEnum;
+  public available: boolean;
+  public employerId: number;
+  public employeeId: number | null;
   public employer: User;
   public employee: User;
   public outcome: Outcome;

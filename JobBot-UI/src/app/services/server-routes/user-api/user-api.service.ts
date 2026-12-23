@@ -20,6 +20,10 @@ export class UserApiService extends BaseServerRoutesService {
     return this.getBaseServerURL() + this.BASE_URL + '/authenticate';
   }
 
+  public getLogoutURL(): string {
+    return this.getBaseServerURL() + this.BASE_URL + '/logout';
+  }
+
   public getGetUserURL(id: number): string {
     return this.getBaseServerURL() + this.BASE_URL + '/get/' + id;
   }

@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
-import { MockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
@@ -37,10 +36,7 @@ describe('MainPageComponent', () => {
             autoLogin: jasmine.createSpy(),
           },
         },
-        {
-          provide: Store,
-          useValue: MockStore,
-        },
+        provideMockStore(),
       ],
       imports: [TranslateModule.forRoot()],
     }).compileComponents();

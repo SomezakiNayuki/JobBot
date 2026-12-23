@@ -4,6 +4,7 @@ import org.junit.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class UserTests {
 
@@ -17,6 +18,7 @@ public class UserTests {
         assertNotNull(user.getRole());
         assertNotNull(user.getUserProfile());
         assertNotNull(user.getAccount());
+        assertSame(user, user.getAccount().getUser());
     }
 
 }

@@ -43,11 +43,13 @@ describe('MyCurrentJobsComponent', () => {
     });
   
     describe('onFilteredJobs', () => {
-      it('should set myPostedJobs$ to filtered jobs', () => {
+      it('keeps filtered jobs in sync with the current store values', () => {
         const filteredJobs = [{ id: 1, title: 'Test Job' }] as any;
+        const updated = { ...filteredJobs[0], jobStatusEnum: 'DELAYED' };
+        store.select.and.returnValue(of([updated, { id: 2 }]));
         component.onFilteredJobs(filteredJobs);
         component.myCurrentJobs$.subscribe(jobs => {
-          expect(jobs).toEqual(filteredJobs);
+          expect(jobs).toEqual([updated]);
         });
       });
     });

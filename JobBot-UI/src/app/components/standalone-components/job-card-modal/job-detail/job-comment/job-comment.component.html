@@ -1,37 +1,83 @@
-<ng-container *ngIf="!postMode">
+<jb-prompt
+  *ngIf="loadError"
+  [prompt]="'job-comment.error.load' | translate"
+></jb-prompt>
+<ng-container *ngFor="let row of rows">
   <div class="jb-job-comment-item jb-bdr-r-10 jb-bg-clr-grey jb-mt-10 jb-mb-10">
     <p class="jb-job-comment jb-ft-normal jb-mt-5 jb-mb-5">
-      {{ 'User1: Comment' | translate }}
+      <ng-container *ngIf="row.comment.replyToUser as recipient; else comment">
+        {{
+          'job-comment.replied'
+            | translate
+              : {
+                  author: row.comment.author.username,
+                  recipient: recipient.username,
+                  content: row.comment.content,
+                }
+        }}
+      </ng-container>
+      <ng-template #comment
+        >{{ row.comment.author.username }}:
+        {{ row.comment.content }}</ng-template
+      >
     </p>
-    <div class="jb-comment-btn jb-icon jb-i-reply jb-anmt-rotate-90" [class.rotated]="isReplyInputOpen" (click)="toggleReplyInput()"></div>
-    <div class="jb-comment-btn jb-icon jb-i-close"></div>
-  </div>
-  <div 
-    class="jb-anmt-dropdown"
-    [ngStyle]="{ height: isReplyInputOpen ? '45%' : '0px' }"
-  >
-    <ng-container
-      *ngTemplateOutlet="replyInput"
-    >
+    <ng-container *ngIf="user() as currentUser">
+      <button
+        type="button"
+        class="jb-comment-btn jb-icon jb-i-reply jb-anmt-rotate-90"
+        [class.rotated]="row.isReplyInputOpen"
+        [attr.aria-label]="'job-comment.reply' | translate"
+        [attr.aria-expanded]="row.isReplyInputOpen"
+        (click)="row.isReplyInputOpen = !row.isReplyInputOpen"
+      ></button>
+      <button
+        *ngIf="currentUser.id === row.comment.author.id; else spacer"
+        type="button"
+        class="jb-comment-btn jb-icon jb-i-close"
+        [disabled]="row.pending"
+        [attr.aria-label]="'job-comment.delete' | translate"
+        (click)="remove(row)"
+      ></button>
+      <ng-template #spacer
+        ><span class="jb-comment-spacer" aria-hidden="true"></span
+      ></ng-template>
     </ng-container>
   </div>
-</ng-container>
-
-<ng-container *ngIf="postMode">
-  <ng-container
-    *ngTemplateOutlet="replyInput"
+  <jb-prompt *ngIf="row.error" [prompt]="row.error | translate"></jb-prompt>
+  <div
+    *ngIf="user()"
+    class="jb-anmt-dropdown"
+    [ngStyle]="{ height: row.isReplyInputOpen ? '45%' : '0px' }"
+    [attr.inert]="row.isReplyInputOpen ? null : ''"
   >
-  </ng-container>
+    <ng-container
+      *ngTemplateOutlet="replyInput; context: { $implicit: row }"
+    ></ng-container>
+  </div>
 </ng-container>
 
-<ng-template #replyInput>
+<ng-container *ngIf="user() && loaded">
+  <jb-prompt *ngIf="post.error" [prompt]="post.error | translate"></jb-prompt>
+  <ng-container
+    *ngTemplateOutlet="replyInput; context: { $implicit: post }"
+  ></ng-container>
+</ng-container>
+
+<ng-template #replyInput let-draft>
   <jb-textarea
+    [formControl]="draft.text"
+    [attr.inert]="draft.pending ? '' : null"
     [placeholder]="'job-comment.form.placeholder' | translate"
     [height]="'220px'"
   ></jb-textarea>
-  <a
+  <button
+    type="button"
     class="jb-comment-submit-button btn jb-bdr-wth-none jb-bg-clr-green jb-ft-pst-ctr jb-mt-5 jb-mb-5"
+    [attr.aria-disabled]="draft.pending || !draft.text.value.trim()"
+    (click)="submit(draft)"
   >
-    <span class="jb-sd-ft jb-ft-classic jb-ft-clr-white">{{ 'job-comment.form.post.button' | translate }}</span>
-  </a>
+    <span class="jb-sd-ft jb-ft-classic jb-ft-clr-white">{{
+      'job-comment.form.post.button' | translate
+    }}</span>
+  </button>
 </ng-template>

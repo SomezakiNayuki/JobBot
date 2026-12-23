@@ -21,7 +21,9 @@ export class UserService {
   public registerUser(registerUserRequest: any): Promise<any> {
     return new Promise((resolve, reject) => {
       firstValueFrom(
-        this.http.post(this.userApi.getCreateUserURL(), registerUserRequest)
+        this.http.post(this.userApi.getCreateUserURL(), registerUserRequest, {
+          withCredentials: true,
+        })
       )
         .then((response) => {
           // TODO: Dev function, to be removed in PROD
@@ -41,7 +43,8 @@ export class UserService {
       firstValueFrom(
         this.http.post(
           this.userApi.getAuthenticateUserURL(),
-          authenticateRequest
+          authenticateRequest,
+          { withCredentials: true }
         )
       )
         .then((response) => {
@@ -98,6 +101,11 @@ export class UserService {
   }
 
   public logout(): void {
+    this.http
+      .post(this.userApi.getLogoutURL(), null, { withCredentials: true })
+      .subscribe({
+        error: (error) => console.error('Could not end server session', error),
+      });
     // TODO: Dev function, to be removed in PROD
     this.endSession('currentUserEmail');
     this.endSession('currentUserPassword');

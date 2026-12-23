@@ -5,7 +5,8 @@ import { Store } from '@ngrx/store';
 
 import { JobApiService } from 'src/app/services/server-routes/job-api/job-api.service';
 import { JobService } from 'src/app/services/job.service';
-import { UserService } from 'src/app/services/user.service';
+import { JobActions } from 'src/app/store/actions/job/job.actions';
+import JobStatusEnum from 'src/enums/job-status.enum';
 
 describe('JobService', () => {
   let service: JobService;
@@ -37,6 +38,26 @@ describe('JobService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('sends the employee ID with the session and refreshes both lists', async () => {
+    http.post.and.returnValue(of({}));
+    await service.acceptJob(7, 2);
+    expect(http.post).toHaveBeenCalledWith('http://localhost:8080/api/job/accept/7', 2, { withCredentials: true });
+    expect(store.dispatch).toHaveBeenCalledWith(JobActions.fetchJobs());
+    expect(store.dispatch).toHaveBeenCalledWith(JobActions.fetchMyCurrentJobs({ userId: 2 }));
+    expect(jobApi.getGetCurrentJobsByUserIdURL(2)).toBe('http://localhost:8080/api/job/get/2/accepted');
+  });
+
+  it('publishes the saved status only after a successful request', async () => {
+    http.post.and.returnValue(throwError(() => new Error('Rejected')));
+    await expectAsync(service.setJobStatus(7, JobStatusEnum.COMPLETED)).toBeRejected();
+    expect(store.dispatch).not.toHaveBeenCalled();
+    http.post.and.returnValue(of({}));
+    await service.setJobStatus(7, JobStatusEnum.COMPLETED);
+    expect(http.post).toHaveBeenCalledWith('http://localhost:8080/api/job/setStatus/7',
+      { status: 'COMPLETED' }, { withCredentials: true });
+    expect(store.dispatch).toHaveBeenCalledWith(JobActions.jobStatusUpdated({ jobId: 7, status: JobStatusEnum.COMPLETED }));
   });
 
   describe('postJob', () => {
@@ -82,6 +103,14 @@ describe('JobService', () => {
   });
 
   describe('getJobs', () => {
+    it('keeps unavailable listings off the dashboard', async () => {
+      http.get.and.returnValue(of([
+        { id: 1, available: true, time: [2027, 1, 1, 12, 0] },
+        { id: 2, available: false, time: [2027, 1, 1, 12, 0] },
+      ]));
+      expect((await service.getJobs()).map(job => job.id)).toEqual([1]);
+    });
+
     it('should call getGetJobsURL and map jobs', async () => {
       spyOn(jobApi, 'getGetJobsURL').and.returnValue('testUrl');
       http.get.and.returnValue(of([{ id: 1, time: '2024-01-01 12:00' }]));

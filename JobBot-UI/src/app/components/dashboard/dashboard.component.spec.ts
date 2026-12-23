@@ -336,6 +336,7 @@ const mockInitialState: AppState = {
   jobs: {
     jobs: jobs as any,
     myPostedJobs: [],
+    myCurrentJobs: [],
   },
   user: null,
 };

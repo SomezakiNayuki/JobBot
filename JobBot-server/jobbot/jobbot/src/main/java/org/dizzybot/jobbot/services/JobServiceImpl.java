@@ -1,6 +1,7 @@
 package org.dizzybot.jobbot.services;
 
 import org.dizzybot.jobbot.entities.Job;
+import org.dizzybot.jobbot.entities.User;
 import org.dizzybot.jobbot.repositories.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,15 @@ public class JobServiceImpl implements JobService {
     public void deleteJob(Long id) {
         Job job = jobRepository.findById(id);
         jobRepository.delete(job);
+    }
+
+    @Transactional
+    public boolean acceptJob(Long jobId, User worker) {
+        return jobRepository.acceptJob(jobId, worker) == 1;
+    }
+
+    public List<Job> getAcceptedJobs(Long userId) {
+        return jobRepository.findByEmployee_Id(userId);
     }
 
 }
