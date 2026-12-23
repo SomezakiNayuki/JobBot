@@ -1,0 +1,572 @@
+openapi: 3.0.3
+info:
+  title: JobBot
+  version: 1.0.0
+  description: |
+    Casual job marketplace. Sign in once and send the session cookie on writes.
+    Times include a UTC offset. Monetary values are in AUD.
+    Errors contain a stable code and detail. Validation failures may include field errors.
+    Use example data only. The demo stores credentials in plaintext.
+tags:
+  - name: Users
+    description: Registration, session and public profiles
+  - name: Jobs
+    description: Post, discover and claim work
+  - name: Images
+    description: Images attached to a listing
+  - name: Comments
+    description: Public discussions on a listing
+paths:
+  /api/user/create:
+    post:
+      tags: [Users]
+      operationId: register
+      summary: Register and start a session
+      description: |
+        A successful request creates a user, a profile, an eligibility declaration and
+        an empty account, then sets JSESSIONID. Duplicate emails return 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Registration' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '400': { $ref: '#/components/responses/Error400' }
+        '409': { $ref: '#/components/responses/Error409' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/user/authenticate:
+    post:
+      tags: [Users]
+      operationId: authenticate
+      summary: Sign in with email and password
+      description: A successful request rotates the session ID and sets JSESSIONID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/user/logout:
+    post:
+      tags: [Users]
+      operationId: logout
+      summary: Invalidate the current session
+      responses:
+        '204':
+          description: No content
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/users/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/userId'
+    get:
+      tags: [Users]
+      operationId: getUser
+      summary: Read a public profile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicUser'
+        '400': { $ref: '#/components/responses/Error400' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/jobs:
+    get:
+      tags: [Jobs]
+      operationId: listJobs
+      summary: List jobs, newest first
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/JobView' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+    post:
+      tags: [Jobs]
+      operationId: postJob
+      summary: Publish a job as the signed-in employer
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JobInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobView'
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/jobs/{jobId}:
+    parameters:
+      - $ref: '#/components/parameters/jobId'
+    get:
+      tags: [Jobs]
+      operationId: getJob
+      summary: Read a listing
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobView'
+        '400': { $ref: '#/components/responses/Error400' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+    put:
+      tags: [Jobs]
+      operationId: replaceJob
+      summary: Replace an open listing you own
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JobInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobView'
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '403': { $ref: '#/components/responses/Error403' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '409': { $ref: '#/components/responses/Error409' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+    delete:
+      tags: [Jobs]
+      operationId: deleteJob
+      summary: Remove your unassigned listing
+      security: [{ session: [] }]
+      responses:
+        '204':
+          description: No content
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '403': { $ref: '#/components/responses/Error403' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '409': { $ref: '#/components/responses/Error409' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/users/{userId}/jobs/posted:
+    parameters:
+      - $ref: '#/components/parameters/userId'
+    get:
+      tags: [Jobs]
+      operationId: postedJobs
+      summary: List jobs posted by a user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/JobView' }
+        '400': { $ref: '#/components/responses/Error400' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/users/{userId}/jobs/accepted:
+    parameters:
+      - $ref: '#/components/parameters/userId'
+    get:
+      tags: [Jobs]
+      operationId: acceptedJobs
+      summary: List jobs accepted by a user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/JobView' }
+        '400': { $ref: '#/components/responses/Error400' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/jobs/{jobId}/accept:
+    parameters:
+      - $ref: '#/components/parameters/jobId'
+    post:
+      tags: [Jobs]
+      operationId: acceptJob
+      summary: Claim an open job as an eligible worker
+      description: |
+        The worker must declare work eligibility, supply a demo ID and either
+        declare citizenship or supply a supported non-visitor visa code.
+        The employer cannot claim their own listing. The first valid claim wins.
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobView'
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '403': { $ref: '#/components/responses/Error403' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '409': { $ref: '#/components/responses/Error409' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/jobs/{jobId}/status:
+    parameters:
+      - $ref: '#/components/parameters/jobId'
+    patch:
+      tags: [Jobs]
+      operationId: changeStatus
+      summary: Pause, resume or complete your assignment
+      description: |
+        Only the assigned worker can switch between IN_PROGRESS and DELAYED.
+        Either state can transition to COMPLETED, which is final.
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusChange' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobView'
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '403': { $ref: '#/components/responses/Error403' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '409': { $ref: '#/components/responses/Error409' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/jobs/{jobId}/images:
+    parameters:
+      - $ref: '#/components/parameters/jobId'
+    get:
+      tags: [Images]
+      operationId: getImages
+      summary: List images as base64 strings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ImageView' }
+        '400': { $ref: '#/components/responses/Error400' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+    post:
+      tags: [Images]
+      operationId: addImage
+      summary: Attach a JPEG or PNG up to 10 MiB to your open listing
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageView'
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '403': { $ref: '#/components/responses/Error403' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '409': { $ref: '#/components/responses/Error409' }
+        '413': { $ref: '#/components/responses/Error413' }
+        '415': { $ref: '#/components/responses/Error415' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/jobs/{jobId}/images/{imageId}:
+    parameters:
+      - $ref: '#/components/parameters/jobId'
+      - $ref: '#/components/parameters/imageId'
+    delete:
+      tags: [Images]
+      operationId: deleteImage
+      summary: Remove an image from your open listing
+      security: [{ session: [] }]
+      responses:
+        '204':
+          description: No content
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '403': { $ref: '#/components/responses/Error403' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '409': { $ref: '#/components/responses/Error409' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/jobs/{jobId}/comments:
+    parameters:
+      - $ref: '#/components/parameters/jobId'
+    get:
+      tags: [Comments]
+      operationId: listComments
+      summary: Read the discussion in posting order
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CommentView' }
+        '400': { $ref: '#/components/responses/Error400' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+    post:
+      tags: [Comments]
+      operationId: addComment
+      summary: Post a comment or reply to an existing participant
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommentInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentView'
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+  /api/jobs/{jobId}/comments/{commentId}:
+    parameters:
+      - $ref: '#/components/parameters/jobId'
+      - $ref: '#/components/parameters/commentId'
+    delete:
+      tags: [Comments]
+      operationId: deleteComment
+      summary: Remove your own comment
+      security: [{ session: [] }]
+      responses:
+        '204':
+          description: No content
+        '400': { $ref: '#/components/responses/Error400' }
+        '401': { $ref: '#/components/responses/Error401' }
+        '403': { $ref: '#/components/responses/Error403' }
+        '404': { $ref: '#/components/responses/Error404' }
+        '500': { $ref: '#/components/responses/Unexpected' }
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: JSESSIONID }
+  parameters:
+    userId:
+      name: userId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    jobId:
+      name: jobId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    commentId:
+      name: commentId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    imageId:
+      name: imageId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+  responses:
+    Error400:
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+    Error401:
+      description: Sign in required or invalid credentials
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+    Error403:
+      description: Action forbidden
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+    Error404:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+    Error409:
+      description: Conflicting state or duplicate email
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+    Error413:
+      description: Upload too large
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+    Error415:
+      description: Unsupported media type
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+    Unexpected:
+      description: Internal error
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiProblem' }
+  schemas:
+    ApiProblem:
+      type: object
+      required: [status, code, detail]
+      properties:
+        status: { type: integer }
+        code: { type: string, example: JOB_UNAVAILABLE }
+        detail: { type: string }
+        title: { type: string }
+        type: { type: string }
+        instance: { type: string }
+        errors:
+          type: object
+          additionalProperties: { type: string }
+    Registration:
+      type: object
+      required: [username, email, password]
+      properties:
+        username: { type: string, minLength: 1, maxLength: 80, pattern: '^[\s\S]*\S[\s\S]*$' }
+        email: { type: string, format: email, minLength: 3, maxLength: 254 }
+        password: { type: string, format: password, minLength: 1, maxLength: 255, writeOnly: true }
+        workEligible: { type: boolean, default: false, description: Self-declaration for the demo }
+        citizen: { type: boolean, default: false }
+        visaType:
+          type: string
+          pattern: '^(0|500|485|600|186)?$'
+          description: Visa code. Omit for citizens.
+          example: '500'
+        idCardNumber: { type: string, maxLength: 80, writeOnly: true }
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, minLength: 3, maxLength: 254 }
+        password: { type: string, format: password, minLength: 1, maxLength: 255, writeOnly: true }
+    SessionResponse:
+      type: object
+      required: [status, message, payload]
+      properties:
+        status: { type: string, example: SUCCESS }
+        message: { type: string }
+        payload: { $ref: '#/components/schemas/SessionUser' }
+    SessionUser:
+      type: object
+      required: [userId]
+      properties:
+        userId: { type: integer, format: int64 }
+    PublicUser:
+      type: object
+      required: [id, username]
+      properties:
+        id: { type: integer, format: int64 }
+        username: { type: string }
+    JobInput:
+      type: object
+      required: [title, pay, location, time, description]
+      properties:
+        title: { type: string, maxLength: 120, pattern: '^[\s\S]*\S[\s\S]*$' }
+        pay: { type: number, minimum: 0.01, maximum: 9999999999.99, multipleOf: 0.01, example: 75.50 }
+        location: { type: string, maxLength: 255, pattern: '^[\s\S]*\S[\s\S]*$' }
+        time: { type: string, format: date-time, description: Future start time with UTC offset, example: "2035-04-10T09:00:00+10:00" }
+        expiresAt: { type: string, format: date-time, description: Future claim deadline. Defaults to the start time. }
+        description: { type: string, maxLength: 4000, pattern: '^[\s\S]*\S[\s\S]*$' }
+    JobView:
+      type: object
+      required: [id, employerId, title, pay, location, time, expiresAt, description, status, available]
+      properties:
+        id: { type: integer, format: int64 }
+        employerId: { type: integer, format: int64 }
+        employeeId: { type: integer, format: int64, nullable: true }
+        title: { type: string }
+        pay: { type: number }
+        location: { type: string }
+        time: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        description: { type: string }
+        status: { type: string, enum: [TO_POST, POSTING, EXPIRED, IN_PROGRESS, DELAYED, COMPLETED] }
+        available: { type: boolean }
+    StatusChange:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [IN_PROGRESS, DELAYED, COMPLETED] }
+    ImageView:
+      type: object
+      required: [id, image]
+      properties:
+        id: { type: integer, format: int64 }
+        image: { type: string, format: byte }
+    CommentInput:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string, maxLength: 255, pattern: '^[\s\S]*\S[\s\S]*$' }
+        replyToUserId: { type: integer, format: int64, minimum: 1 }
+    CommentView:
+      type: object
+      required: [id, content, author]
+      properties:
+        id: { type: integer, format: int64 }
+        content: { type: string }
+        author: { $ref: '#/components/schemas/PublicUser' }
+        replyToUser: { $ref: '#/components/schemas/PublicUser' }

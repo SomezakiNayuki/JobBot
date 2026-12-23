@@ -1,16 +1,8 @@
 spring:
-    application:
-        name: jobbot-dev
-    datasource:
-        driver-class-name: com.mysql.cj.jdbc.Driver
-        url: jdbc:mysql://localhost:3306/JobBot
-        username: root
-        password: password
-    jpa:
-        hibernate:
-            ddl-auto: update
-        show-sql: false
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
 
-logging:
-    level:
-        root: info
+jobbot:
+  frontend-origin: ${FRONTEND_ORIGIN}

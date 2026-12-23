@@ -1,71 +1,58 @@
 package org.dizzybot.jobbot.controllers;
 
-import org.dizzybot.jobbot.entities.Job;
-import org.dizzybot.jobbot.entities.User;
-import org.dizzybot.jobbot.repositories.JobRepository;
-import org.dizzybot.jobbot.repositories.UserRepository;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:assignments;MODE=MySQL;DB_CLOSE_DELAY=-1",
-        "spring.jpa.properties.hibernate.auto_quote_keyword=true",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.open-in-view=false"
-})
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-class JobAssignmentTests {
-    @Autowired MockMvc mvc;
-    @Autowired UserRepository users;
-    @Autowired JobRepository jobs;
+class JobAssignmentTests extends JobApiTest {
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED) // Both threads need a committed listing.
+    void acceptJobAllowsOneConcurrentClaimAndRejectsTheOther() throws Exception {
+        var other = signedIn("Sam");
+        var pool = Executors.newFixedThreadPool(2);
+        var start = new CyclicBarrier(2);
+        try {
+            var first = pool.submit(() -> claim(worker, start));
+            var second = pool.submit(() -> claim(other, start));
+            var statuses = List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS));
+            assertEquals(List.of(200, 409), statuses.stream().sorted().toList());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private int claim(MockHttpSession session, CyclicBarrier start) throws Exception {
+        start.await(5, TimeUnit.SECONDS);
+        return mvc.perform(post(jobPath + "/accept").session(session)).andReturn().getResponse().getStatus();
+    }
 
     @Test
-    void onlyOneWorkerCanAcceptAndOnlyThatWorkerCanChangeStatus() throws Exception {
-        User poster = users.save(new User("Bob", "password", "bob@example.org"));
-        Long worker = users.save(new User("Alice", "password", "alice@example.org")).getId();
-        Long other = users.save(new User("Sam", "password", "sam@example.org")).getId();
-        Long id = jobs.save(new Job("Moving", 50, "Sydney", LocalDateTime.now(), "Move boxes", poster)).getId();
-        String accept = "/api/job/accept/" + id;
-        String status = "/api/job/setStatus/" + id;
-        String current = "/api/job/get/" + worker + "/accepted";
+    void acceptedJobsReturnsAssignmentsOrRejectsUnknownUser() throws Exception {
+        mvc.perform(post(jobPath + "/accept").session(worker)).andExpect(status().isOk());
+        String path = "/api/users/{id}/jobs/accepted";
+        mvc.perform(get(path, id(worker))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].employeeId").value(id(worker)));
+        mvc.perform(get(path, Long.MAX_VALUE)).andExpect(status().isNotFound());
+    }
 
-        mvc.perform(get("/api/job/get")).andExpect(jsonPath("$[0].available").value(true))
-                .andExpect(jsonPath("$[0].employerId").value(poster.getId()));
-        mvc.perform(post(accept).contentType(APPLICATION_JSON).content(worker.toString()))
-                .andExpect(status().isUnauthorized());
-        mvc.perform(post(accept).sessionAttr("userId", other).contentType(APPLICATION_JSON).content(worker.toString()))
-                .andExpect(status().isForbidden());
-        mvc.perform(post(accept).sessionAttr("userId", worker).contentType(APPLICATION_JSON).content(worker.toString())
-                        .header("Origin", "http://localhost:4200"))
-                .andExpect(status().isOk()).andExpect(header().string("Access-Control-Allow-Credentials", "true"));
-        mvc.perform(post(accept).sessionAttr("userId", other).contentType(APPLICATION_JSON).content(other.toString()))
-                .andExpect(status().isConflict());
-        mvc.perform(get(current)).andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(id))
-                .andExpect(jsonPath("$[0].available").value(false))
-                .andExpect(jsonPath("$[0].employeeId").value(worker))
-                .andExpect(jsonPath("$[0].jobStatusEnum").value("IN_PROGRESS"));
-
-        mvc.perform(post(status).sessionAttr("userId", poster.getId()).contentType(APPLICATION_JSON)
-                .content("{\"status\":\"COMPLETED\"}")).andExpect(status().isForbidden());
-        mvc.perform(post(status).sessionAttr("userId", worker).contentType(APPLICATION_JSON)
-                .content("{\"status\":\"POSTING\"}")).andExpect(status().isBadRequest());
-        for (String next : List.of("DELAYED", "IN_PROGRESS", "COMPLETED")) {
-            mvc.perform(post(status).sessionAttr("userId", worker).contentType(APPLICATION_JSON)
-                    .content("{\"status\":\"" + next + "\"}")).andExpect(status().isOk());
-            mvc.perform(get(current)).andExpect(jsonPath("$[0].jobStatusEnum").value(next));
-        }
+    @Test
+    void changeStatusAllowsCompletionAndRejectsReopening() throws Exception {
+        mvc.perform(post(jobPath + "/accept").session(worker)).andExpect(status().isOk());
+        String path = jobPath + "/status";
+        mvc.perform(patch(path).session(worker).contentType(APPLICATION_JSON).content("{\"status\":\"COMPLETED\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
+        mvc.perform(patch(path).session(worker).contentType(APPLICATION_JSON).content("{\"status\":\"IN_PROGRESS\"}"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("INVALID_TRANSITION"));
     }
 }
