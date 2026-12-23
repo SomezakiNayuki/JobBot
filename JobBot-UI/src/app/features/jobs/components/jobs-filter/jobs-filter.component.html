@@ -1,0 +1,133 @@
+<div class="jobs-filter-bar jb-bdr-r-50 jb-bg-clr-white jb-sd-el">
+  <div class="jobs-filter-buttons">
+    <button
+      class="jobs-filter-button jb-anmt-dropdown jb-sd-el jb-bg-clr-navy jb-bdr-r-50"
+      [ngStyle]="{ height: opened.pay ? '250px' : '80px' }"
+      (click)="opened.pay = true"
+    >
+      <span *ngIf="!opened.pay" class="jb-ft-clr-white">{{
+        'jobs.filter.pay' | translate
+      }}</span>
+      <ng-container *ngIf="opened.pay">
+        <div class="jobs-filter-function-items">
+          <jb-input
+            type="number"
+            [placeholder]="'jobs.filter.from' | translate"
+            [(ngModel)]="draft.minPay"
+          ></jb-input>
+          <span class="jb-ft-clr-white jb-ft-normal">{{
+            'jobs.filter.to' | translate
+          }}</span>
+          <jb-input
+            type="number"
+            [placeholder]="'jobs.filter.to' | translate"
+            [(ngModel)]="draft.maxPay"
+          ></jb-input>
+          <div class="jobs-filter-buttons">
+            <button
+              class="jobs-filter-function-button jb-bdr-r-10 jb-ft-normal jb-bg-clr-green jb-ft-clr-white"
+              (click)="$event.stopPropagation(); apply('pay')"
+            >
+              {{ 'jobs.filter.confirm' | translate }}
+            </button>
+            <button
+              class="jobs-filter-function-button jb-bdr-r-10 jb-ft-normal jb-bg-clr-red jb-ft-clr-white"
+              (click)="$event.stopPropagation(); clear('pay')"
+            >
+              {{ 'jobs.filter.clear' | translate }}
+            </button>
+            <button
+              class="jobs-filter-function-button jb-bdr-r-10 jb-ft-normal jb-bg-clr-red jb-ft-clr-white"
+              (click)="$event.stopPropagation(); cancel('pay')"
+            >
+              {{ 'jobs.filter.cancel' | translate }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </button>
+    <button
+      class="jobs-filter-button jb-anmt-dropdown jb-sd-el jb-bg-clr-navy jb-bdr-r-50"
+      [ngStyle]="{ 'min-height': opened.location ? '250px' : '80px' }"
+      (click)="opened.location = true"
+    >
+      <span *ngIf="!opened.location" class="jb-ft-clr-white">{{
+        'jobs.filter.location' | translate
+      }}</span>
+      <ng-container *ngIf="opened.location">
+        <div class="jobs-filter-function-items">
+          <jb-dropdown
+            [type]="'typeahead'"
+            [placeholder]="'jobs.filter.location' | translate"
+            [actionList]="locations"
+            [(ngModel)]="draft.location"
+          ></jb-dropdown>
+          <div class="jobs-filter-buttons">
+            <button
+              class="jobs-filter-function-button jb-bdr-r-10 jb-ft-normal jb-bg-clr-green jb-ft-clr-white"
+              (click)="$event.stopPropagation(); apply('location')"
+            >
+              {{ 'jobs.filter.confirm' | translate }}
+            </button>
+            <button
+              class="jobs-filter-function-button jb-bdr-r-10 jb-ft-normal jb-bg-clr-red jb-ft-clr-white"
+              (click)="$event.stopPropagation(); clear('location')"
+            >
+              {{ 'jobs.filter.clear' | translate }}
+            </button>
+            <button
+              class="jobs-filter-function-button jb-bdr-r-10 jb-ft-normal jb-bg-clr-red jb-ft-clr-white"
+              (click)="$event.stopPropagation(); cancel('location')"
+            >
+              {{ 'jobs.filter.cancel' | translate }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </button>
+    <button
+      class="jobs-filter-button jb-anmt-dropdown jb-sd-el jb-bg-clr-navy jb-bdr-r-50"
+      [ngStyle]="{ height: opened.time ? '250px' : '80px' }"
+      (click)="opened.time = true"
+    >
+      <span *ngIf="!opened.time" class="jb-ft-clr-white">{{
+        'jobs.filter.time' | translate
+      }}</span>
+      <ng-container *ngIf="opened.time">
+        <div class="jobs-filter-function-items">
+          <jb-date-picker
+            [placeholder]="'jobs.filter.from' | translate"
+            [(ngModel)]="draft.from"
+          ></jb-date-picker>
+          <span class="jb-ft-clr-white jb-ft-normal">{{
+            'jobs.filter.to' | translate
+          }}</span>
+          <jb-date-picker
+            [placeholder]="'jobs.filter.to' | translate"
+            [(ngModel)]="draft.to"
+          ></jb-date-picker>
+          <div class="jobs-filter-buttons">
+            <button
+              class="jobs-filter-function-button jb-bdr-r-10 jb-ft-normal jb-bg-clr-green jb-ft-clr-white"
+              (click)="$event.stopPropagation(); apply('time')"
+            >
+              {{ 'jobs.filter.confirm' | translate }}
+            </button>
+            <button
+              class="jobs-filter-function-button jb-bdr-r-10 jb-ft-normal jb-bg-clr-red jb-ft-clr-white"
+              (click)="$event.stopPropagation(); clear('time')"
+            >
+              {{ 'jobs.filter.clear' | translate }}
+            </button>
+            <button
+              class="jobs-filter-function-button jb-bdr-r-10 jb-ft-normal jb-bg-clr-red jb-ft-clr-white"
+              (click)="$event.stopPropagation(); cancel('time')"
+            >
+              {{ 'jobs.filter.cancel' | translate }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </button>
+  </div>
+</div>

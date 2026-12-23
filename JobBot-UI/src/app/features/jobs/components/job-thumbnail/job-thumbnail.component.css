@@ -1,0 +1,19 @@
+.jb-job-image-card {
+  object-fit: cover;
+  width: 440px;
+  height: 220px;
+  margin-top: 15px;
+  margin-bottom: 15px;
+  position: absolute;
+  left: 30px;
+  top: 15px;
+}
+
+.jb-logo-card {
+  width: 200px;
+  height: 200px;
+  position: absolute;
+  top: 7%;
+  left: 30%;
+  font-size: 100px;
+}

@@ -1,0 +1,37 @@
+<jb-modal [closeDisabled]="pending" [template]="editor"></jb-modal>
+
+<ng-template #editor>
+  <jb-job-gallery
+    [attr.inert]="pending || saved ? '' : null"
+    [job]="job"
+    [editMode]="true"
+    (changes)="changes = $event"
+  ></jb-job-gallery>
+  <div class="jb-modal-container-bar jb-bg-clr-navy"></div>
+  <div class="jb-job-detail-form-wrapper">
+    <div class="jb-job-detail-wrapper">
+      <jb-prompt
+        *ngIf="actionError"
+        [prompt]="actionError | translate"
+      ></jb-prompt>
+      <jb-job-form
+        formId="job-editor"
+        [job]="job"
+        (save)="save($event)"
+        [attr.inert]="pending || saved ? '' : null"
+      ></jb-job-form>
+    </div>
+  </div>
+  <div class="jb-job-detail-func-group">
+    <button
+      type="submit"
+      form="job-editor"
+      [disabled]="pending || saved"
+      class="btn btn-primary jb-job-accept-button btn-lg active jb-navbar-btn jb-btn-l jb-bg-clr-green jb-ft-pst-ctr jb-bdr-r-10"
+    >
+      <div class="jb-sd-ft">
+        {{ 'job-card-modal.form.button.submission' | translate }}
+      </div>
+    </button>
+  </div>
+</ng-template>

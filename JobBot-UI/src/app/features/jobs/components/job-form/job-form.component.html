@@ -1,0 +1,31 @@
+<form [attr.id]="formId" [formGroup]="form" (ngSubmit)="submit()">
+  <div>
+    <jb-input
+      class="jb-job-detail-form"
+      [placeholder]="'job-detail.form.placeholder.jobTitle' | translate"
+      formControlName="title"
+    ></jb-input>
+    <jb-input
+      class="jb-job-detail-form"
+      [placeholder]="'$Pay'"
+      type="number"
+      formControlName="pay"
+    ></jb-input>
+    <jb-dropdown
+      [placeholder]="'job-detail.form.placeholder.location' | translate"
+      formControlName="location"
+      [type]="'typeahead'"
+      [actionList]="locations"
+    ></jb-dropdown>
+    <jb-date-picker
+      [placeholder]="'job-detail.form.placeholder.date' | translate"
+      formControlName="date"
+    ></jb-date-picker>
+    <jb-time-picker formControlName="time"></jb-time-picker>
+    <jb-textarea
+      [placeholder]="'job-detail.form.placeholder.description' | translate"
+      formControlName="description"
+      [height]="'220px'"
+    ></jb-textarea>
+  </div>
+</form>

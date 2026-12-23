@@ -1,0 +1,14 @@
+<input
+  #input
+  [type]="type"
+  class="form-control jb-input"
+  [placeholder]="placeholder"
+  [disabled]="disabled"
+  (blur)="onTouched()"
+  [class.jb-bdr-wth-1]="border"
+  [class.jb-bdr-wth-none]="!border"
+  [style.width]="width"
+  [style.height]="height"
+  [value]="value ?? ''"
+  (input)="onInput(input)"
+/>

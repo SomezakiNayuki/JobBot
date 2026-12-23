@@ -1,0 +1,10 @@
+<div
+  class="form-control jb-time-picker jb-bdr-wth-none"
+  (focusout)="onTouched()"
+>
+  <timepicker
+    [disabled]="disabled"
+    [ngModel]="selectedTime"
+    (ngModelChange)="onTimeChange($event)"
+  ></timepicker>
+</div>

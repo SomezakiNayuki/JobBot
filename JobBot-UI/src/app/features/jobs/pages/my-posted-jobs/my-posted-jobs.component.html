@@ -1,0 +1,14 @@
+<jb-job-list
+  [jobs]="jobs()"
+  deadlineLabel="Complete in"
+  (open)="dialog.show($event)"
+>
+  <ng-template #actions let-job>
+    <jb-posted-job-options
+      (edit)="editor.show(job)"
+      (remove)="deleteJob(job.id)"
+    ></jb-posted-job-options>
+  </ng-template>
+</jb-job-list>
+<jb-job-details-dialog #dialog statusMode="readonly"></jb-job-details-dialog>
+<jb-job-editor-dialog #editor></jb-job-editor-dialog>

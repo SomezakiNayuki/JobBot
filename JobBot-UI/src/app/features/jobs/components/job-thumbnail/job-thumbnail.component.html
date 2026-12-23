@@ -1,0 +1,11 @@
+<img
+  *ngIf="url; else placeholder"
+  class="jb-job-image-card jb-bdr-r-50"
+  [src]="url"
+  alt=""
+/>
+<ng-template #placeholder>
+  <div class="jb-logo-card jb-ft-clr-teal">
+    <jb-avatar text="Job" backgroundColor="#D9D9D9"></jb-avatar>
+  </div>
+</ng-template>

@@ -1,0 +1,46 @@
+<ng-container *ngIf="showStatus">
+  <button
+    type="button"
+    class="btn jb-bdr-wth-none jb-bg-clr-{{
+      statusColor[currentStatus]
+    }} jb-job-status-button jb-ft-pst-ctr jb-mt-5 jb-mb-5"
+    [disabled]="pending || !canChangeStatus"
+    [attr.aria-expanded]="isStatusDropdownOpen"
+    (click)="toggleStatusDropdown()"
+  >
+    <span class="jb-sd-ft jb-ft-classic jb-ft-clr-white">{{
+      'job-detail.status.' + currentStatus | translate
+    }}</span>
+  </button>
+
+  <div
+    class="jb-job-statuses-dropdown jb-anmt-dropdown jb-bg-clr-grey jb-sd-el jb-bdr-r-10 jb-mt-5 jb-mb-5"
+    [ngStyle]="{ height: isStatusDropdownOpen ? '190px' : '0px' }"
+    [attr.inert]="isStatusDropdownOpen ? null : ''"
+    *ngIf="canChangeStatus"
+  >
+    <ng-container *ngFor="let status of statuses">
+      <button
+        *ngIf="status !== currentStatus"
+        type="button"
+        class="btn jb-bdr-wth-none jb-bg-clr-{{
+          statusColor[status]
+        }} jb-job-status-button jb-ft-pst-ctr jb-mt-5 jb-mb-5"
+        (click)="selectStatus(status)"
+      >
+        <span class="jb-sd-ft jb-ft-classic jb-ft-clr-white">{{
+          'job-detail.status.' + status | translate
+        }}</span>
+      </button>
+    </ng-container>
+  </div>
+</ng-container>
+
+<jb-job-summary [job]="job"></jb-job-summary>
+<p class="jb-ft-classic jb-detail-info jb-mtmb-0">
+  {{ 'job-detail.description' | translate }}
+</p>
+<p class="jb-ft-normal jb-detail-description jb-mtmb-0">
+  {{ job.description }}
+</p>
+<ng-content></ng-content>
