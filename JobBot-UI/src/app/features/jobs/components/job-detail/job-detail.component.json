@@ -3,6 +3,7 @@
   "job-detail.form.placeholder.location": "Location",
   "job-detail.form.placeholder.date": "Date",
   "job-detail.form.placeholder.description": "Description",
+  "job-detail.form.error.schedule": "The job start time must be in the future.",
   "job-detail.jobTitle": "{{ title }}",
   "job-detail.pay": "$ {{ pay }}",
   "job-detail.location": "Location: {{ location }}",
@@ -13,6 +14,5 @@
   "job-detail.status.EXPIRED": "Expired",
   "job-detail.status.IN_PROGRESS": "Ongoing",
   "job-detail.status.DELAYED": "Delay",
-  "job-detail.status.COMPLETED": "Completed",
-  "job-detail.form.required": "Enter a title, pay, location, start date and time, and description."
+  "job-detail.status.COMPLETED": "Completed"
 }

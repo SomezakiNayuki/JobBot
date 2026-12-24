@@ -4,17 +4,14 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { apiErrorMessage } from 'src/app/core/api/api-error';
 import { UserSelectors } from 'src/app/features/auth/store/user.selectors';
 import { JobService } from 'src/app/features/jobs/data-access/job.service';
 import { TextareaComponent } from 'src/app/shared/ui/forms/textarea/textarea.component';
-import { PromptComponent } from 'src/app/shared/ui/prompt/prompt.component';
 import { JobComment } from 'src/models/job-comment.model';
 
 class CommentDraft {
   readonly text = new FormControl('', { nonNullable: true });
   pending = false;
-  error = '';
 }
 
 class CommentRow extends CommentDraft {
@@ -32,7 +29,6 @@ class CommentRow extends CommentDraft {
     TranslateModule,
     ReactiveFormsModule,
     TextareaComponent,
-    PromptComponent,
   ],
   selector: 'jb-job-comment',
   templateUrl: './job-comment.component.html',
@@ -44,7 +40,6 @@ export class JobCommentComponent implements OnChanges {
   readonly user = this.store.selectSignal(UserSelectors.user);
   rows: CommentRow[] = [];
   post = new CommentDraft();
-  loadError = '';
   loaded = false;
 
   constructor(
@@ -57,32 +52,21 @@ export class JobCommentComponent implements OnChanges {
     this.rows = [];
     this.post = new CommentDraft();
     this.loaded = false;
-    this.loadError = '';
-    try {
-      const comments = await this.jobService.getComments(jobId);
-      if (this.jobId === jobId) {
-        this.rows = comments.map((comment) => new CommentRow(comment));
-        this.loaded = true;
-      }
-    } catch (error) {
-      if (this.jobId === jobId)
-        this.loadError = apiErrorMessage(error, 'job-comment.error.load');
-    }
+    const comments = await this.jobService.getComments(jobId).catch(() => null);
+    if (this.jobId !== jobId || !comments) return;
+    this.rows = comments.map((comment) => new CommentRow(comment));
+    this.loaded = true;
   }
 
   async submit(draft: CommentDraft): Promise<void> {
     const user = this.user();
     const content = draft.text.value.trim();
     if (!user || !content || draft.pending) return;
-    if (content.length > 255) {
-      draft.error = 'job-comment.error.length';
-      return;
-    }
+    if (content.length > 255) return;
 
     const jobId = this.jobId;
     const row = draft instanceof CommentRow ? draft : null;
     draft.pending = true;
-    draft.error = '';
     try {
       const saved = await this.jobService.addComment(
         jobId,
@@ -93,8 +77,8 @@ export class JobCommentComponent implements OnChanges {
       this.rows.push(new CommentRow(saved));
       draft.text.reset();
       if (row) row.isReplyInputOpen = false;
-    } catch (error) {
-      draft.error = this.errorKey(error, 'save');
+    } catch {
+      // Keep the draft available for another attempt.
     } finally {
       draft.pending = false;
     }
@@ -105,26 +89,13 @@ export class JobCommentComponent implements OnChanges {
     if (!user || user.id !== row.comment.author.id || row.pending) return;
 
     row.pending = true;
-    row.error = '';
     try {
       await this.jobService.deleteComment(this.jobId, row.comment.id);
       this.rows = this.rows.filter((item) => item !== row);
-    } catch (error) {
-      row.error = this.errorKey(error, 'delete');
+    } catch {
+      // Leave the comment in place if deletion fails.
     } finally {
       row.pending = false;
     }
-  }
-
-  private errorKey(
-    error: { status?: number },
-    action: 'save' | 'delete'
-  ): string {
-    return apiErrorMessage(
-      error,
-      error?.status === 401
-        ? 'job-comment.error.session'
-        : 'job-comment.error.' + action
-    );
   }
 }

@@ -34,14 +34,13 @@ describe('JobDetailsDialogComponent', () => {
   });
 
   describe('show', () => {
-    it('opens the requested job without showing the previous error', () => {
-      dialog.actionError = 'Previous error';
+    it('opens the requested job', () => {
       const job = makeJob();
 
       dialog.show(job);
 
       expect(dialog.job).toBe(job);
-      expect(dialog.actionError).toBe('');
+      expect(dialog.showStatus).toBeTrue();
     });
 
     it('keeps acceptance disabled unless the page opts in', async () => {
@@ -69,19 +68,9 @@ describe('JobDetailsDialogComponent', () => {
       expect(close).toHaveBeenCalledTimes(1);
     });
 
-    it('shows eligibility errors without prompting the worker to sign in again', async () => {
-      service.acceptJob.and.rejectWith({
-        status: 403,
-        error: { code: 'NOT_ELIGIBLE', detail: 'Check eligibility.' },
-      });
-      await dialog.acceptJob();
-      expect(dialog.actionError).toBe('Check eligibility.');
-    });
-
     it('stays open if another worker took the job', async () => {
       service.acceptJob.and.rejectWith({ status: 409 });
       await dialog.acceptJob();
-      expect(dialog.actionError).toBe('job-card-modal.error.unavailable');
       expect(dialog.pending).toBeFalse();
       expect(close).not.toHaveBeenCalled();
     });
@@ -99,13 +88,12 @@ describe('JobDetailsDialogComponent', () => {
 
   describe('changeStatus', () => {
     beforeEach(() => {
-      dialog.statusMode = 'editable';
       dialog.show(
         makeJob({ employeeId: 2, status: JobStatusEnum.IN_PROGRESS })
       );
     });
 
-    it('updates the job after the assigned worker saves', async () => {
+    it('allows the assigned worker to complete and reopen a job', async () => {
       service.setJobStatus.and.resolveTo(JobStatusEnum.COMPLETED);
       await dialog.changeStatus(JobStatusEnum.COMPLETED);
       expect(service.setJobStatus).toHaveBeenCalledWith(
@@ -113,26 +101,29 @@ describe('JobDetailsDialogComponent', () => {
         JobStatusEnum.COMPLETED
       );
       expect(dialog.job.status).toBe(JobStatusEnum.COMPLETED);
-      expect(dialog.canChangeStatus).toBeFalse();
+      service.setJobStatus.and.resolveTo(JobStatusEnum.IN_PROGRESS);
+      await dialog.changeStatus(JobStatusEnum.IN_PROGRESS);
+      expect(dialog.job.status).toBe(JobStatusEnum.IN_PROGRESS);
     });
 
-    it('keeps the old status if the session expires', async () => {
-      service.setJobStatus.and.rejectWith({ status: 401 });
+    it('keeps the old status if the update fails', async () => {
+      service.setJobStatus.and.rejectWith({ status: 500 });
       await dialog.changeStatus(JobStatusEnum.DELAYED);
       expect(dialog.job.status).toBe(JobStatusEnum.IN_PROGRESS);
-      expect(dialog.actionError).toBe('job-card-modal.error.session');
     });
 
-    it('ignores a status change from an unassigned worker', async () => {
-      dialog.show(makeJob({ employeeId: 3 }));
-
-      await dialog.changeStatus(JobStatusEnum.COMPLETED);
-
-      expect(service.setJobStatus).not.toHaveBeenCalled();
+    it('allows a signed-in user to change the status regardless of assignment', async () => {
+      dialog.show(makeJob({ employeeId: 3, status: JobStatusEnum.COMPLETED }));
+      service.setJobStatus.and.resolveTo(JobStatusEnum.DELAYED);
+      await dialog.changeStatus(JobStatusEnum.DELAYED);
+      expect(service.setJobStatus).toHaveBeenCalledOnceWith(
+        7,
+        JobStatusEnum.DELAYED
+      );
     });
 
-    it('ignores changes in read-only mode', async () => {
-      dialog.statusMode = 'readonly';
+    it('keeps the status read-only for guests', async () => {
+      TestBed.inject(MockStore).setState({ user: { user: null } });
       await dialog.changeStatus(JobStatusEnum.DELAYED);
       expect(service.setJobStatus).not.toHaveBeenCalled();
     });

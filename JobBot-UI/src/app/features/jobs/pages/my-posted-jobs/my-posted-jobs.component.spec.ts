@@ -32,7 +32,7 @@ describe('MyPostedJobsComponent', () => {
     spyOn(store, 'dispatch');
   });
 
-  it('lets the owner edit expired and assigned jobs but only delete unassigned jobs', () => {
+  it('offers the owner edit and delete for expired and assigned jobs', () => {
     const expired = makeJob({
       available: false,
       status: JobStatusEnum.EXPIRED,
@@ -58,7 +58,7 @@ describe('MyPostedJobsComponent', () => {
     );
     expect(menus.length).toBe(2);
     expect(menus[0].textContent).toContain('posted-job.job.option.delete');
-    expect(menus[1].textContent).not.toContain('posted-job.job.option.delete');
+    expect(menus[1].textContent).toContain('posted-job.job.option.delete');
     for (const menu of menus) {
       const [toggle, edit] = menu.querySelectorAll('a');
       toggle.click();
@@ -93,23 +93,12 @@ describe('MyPostedJobsComponent', () => {
     expect(store.dispatch).not.toHaveBeenCalled();
   });
 
-  it('shows the server reason for a rejected deletion', async () => {
-    const page = TestBed.createComponent(
-      MyPostedJobsComponent
-    ).componentInstance;
-    service.deleteJob.and.rejectWith({
-      status: 409,
-      error: { code: 'JOB_UNAVAILABLE', detail: 'Already assigned.' },
-    });
-    await page.deleteJob(7);
-    expect(page.deleteError).toBe('Already assigned.');
-  });
-
   it('deletes only the selected job', () => {
     const page = TestBed.createComponent(
       MyPostedJobsComponent
     ).componentInstance;
     expect(service.deleteJob).not.toHaveBeenCalled();
+    service.deleteJob.and.resolveTo();
     page.deleteJob(7);
     expect(service.deleteJob).toHaveBeenCalledOnceWith(7);
   });

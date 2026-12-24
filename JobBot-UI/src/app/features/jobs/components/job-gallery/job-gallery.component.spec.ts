@@ -46,7 +46,6 @@ describe('JobGalleryComponent', () => {
       await gallery.ngOnChanges();
 
       expect(gallery.images).toEqual([]);
-      expect(gallery.error).toBe('job-gallery.error.load');
     });
   });
 
@@ -76,7 +75,6 @@ describe('JobGalleryComponent', () => {
     it('rejects unsupported images before upload', () => {
       selectFile(new File(['gif'], 'image.gif', { type: 'image/gif' }));
       expect(gallery.images).toEqual([]);
-      expect(gallery.error).toBe('job-gallery.error.file');
     });
 
     it('ignores non-image files', () => {

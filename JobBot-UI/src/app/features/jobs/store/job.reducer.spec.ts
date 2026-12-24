@@ -7,7 +7,6 @@ import { JobReducer } from './job.reducer';
 describe('JobReducer', () => {
   const job = makeJob();
   const state = {
-    errors: { jobs: '', myPostedJobs: '', myCurrentJobs: '' },
     jobs: [job],
     myCurrentJobs: [job],
     myPostedJobs: [job],

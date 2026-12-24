@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -9,20 +8,17 @@ import { DropdownComponent } from 'src/app/shared/ui/forms/dropdown/dropdown.com
 import { InputComponent } from 'src/app/shared/ui/forms/input/input.component';
 import { TextareaComponent } from 'src/app/shared/ui/forms/textarea/textarea.component';
 import { TimePickerComponent } from 'src/app/shared/ui/forms/time-picker/time-picker.component';
-import { PromptComponent } from 'src/app/shared/ui/prompt/prompt.component';
 import { JobDraft } from 'src/models/job-draft.model';
 import Job from 'src/models/job.model';
 
 @Component({
   standalone: true,
   imports: [
-    CommonModule,
     TranslateModule,
     ReactiveFormsModule,
     DatePickerComponent,
     DropdownComponent,
     InputComponent,
-    PromptComponent,
     TextareaComponent,
     TimePickerComponent,
   ],
@@ -33,7 +29,6 @@ import Job from 'src/models/job.model';
 export class JobFormComponent {
   @Input() formId?: string;
   @Output() readonly save = new EventEmitter<JobDraft>();
-  submitted = false;
   readonly locations = JOB_LOCATIONS;
   readonly form = this.fb.nonNullable.group({
     title: ['', Validators.required],
@@ -47,7 +42,6 @@ export class JobFormComponent {
   constructor(private readonly fb: FormBuilder) {}
 
   @Input() set job(job: Job | undefined) {
-    this.submitted = false;
     if (job) {
       const { title, pay, location, time, description } = job;
       this.form.reset({
@@ -64,7 +58,6 @@ export class JobFormComponent {
   }
 
   submit(): void {
-    this.submitted = true;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

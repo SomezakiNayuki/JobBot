@@ -49,7 +49,7 @@ Import `JobCardComponent` in the consuming component. Its `open` event lets the 
   [job]="job"
   (open)="details.show(job)"
 ></jb-job-card>
-<jb-job-details-dialog #details statusMode="readonly"></jb-job-details-dialog>
+<jb-job-details-dialog #details></jb-job-details-dialog>
 ```
 
 For text alone, use `jb-job-summary`. To create or edit a job, use `JobEditorDialogComponent` and call `show()` or `show(job)`. The form can also be embedded directly through `jb-job-form`, which emits a typed draft on `save`.

@@ -11,7 +11,7 @@
 </div>
 <div
   class="jb-posted-job-options-dropdown-menu jb-anmt-dropdown"
-  [style.height.px]="isJobOptionsOpen ? (canEdit ? 120 : 60) : 0"
+  [style.height.px]="isJobOptionsOpen ? 120 : 0"
 >
   <ng-container>
     <a
@@ -20,9 +20,8 @@
       >{{ 'posted-job.job.option.edit' | translate }}</a
     >
     <a
-      *ngIf="canEdit"
       class="jb-ft-classic jb-ft-clr-red jb-ft-remove-hyperlink-decoration jb-btn-cursor-pointer"
-      (click)="remove.emit()"
+      (click)="isJobOptionsOpen = false; remove.emit()"
       >{{ 'posted-job.job.option.delete' | translate }}</a
     >
   </ng-container>

@@ -1,6 +1,5 @@
 <jb-jobs-filter (filtersChange)="applyFilters($event)"></jb-jobs-filter>
 <div class="jb-job-card-column">
-  <jb-prompt *ngIf="error" [prompt]="error | translate"></jb-prompt>
   <div class="jb-job-group" *ngFor="let row of rows; trackBy: trackJob">
     <div class="jb-job-group-option">
       <div class="jb-job-icon-text-container jb-ft-pst-ctr">

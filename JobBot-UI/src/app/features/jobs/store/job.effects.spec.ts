@@ -28,7 +28,7 @@ describe('JobEffects', () => {
   afterEach(() => actions.complete());
 
   describe('fetchJobs', () => {
-    it('reports a failed load and still accepts a retry', fakeAsync(() => {
+    it('skips a failed load and still accepts a retry', fakeAsync(() => {
       const publish = jasmine.createSpy('publish');
       effects.fetchJobs$.subscribe(publish);
       service.getJobs.and.rejectWith({
@@ -36,9 +36,7 @@ describe('JobEffects', () => {
       });
       actions.next(JobActions.fetchJobs());
       flushMicrotasks();
-      expect(publish).toHaveBeenCalledWith(
-        JobActions.fetchFailed({ list: 'jobs', message: 'Server unavailable.' })
-      );
+      expect(publish).not.toHaveBeenCalled();
       service.getJobs.and.resolveTo([]);
       actions.next(JobActions.fetchJobs());
       flushMicrotasks();

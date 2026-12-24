@@ -6,7 +6,6 @@ import { JobActions } from './job.actions';
 import { JobState } from './job.state';
 
 const initialState: JobState = {
-  errors: {},
   jobs: [],
   myPostedJobs: [],
   myCurrentJobs: [],
@@ -14,13 +13,8 @@ const initialState: JobState = {
 
 export const JobReducer = createReducer(
   initialState,
-  on(JobActions.fetchFailed, (state, { list, message }) => ({
-    ...state,
-    errors: { ...state.errors, [list]: message },
-  })),
   on(UserActions.clearUser, (state) => ({
     ...state,
-    errors: { jobs: state.errors.jobs },
     myCurrentJobs: [],
     myPostedJobs: [],
   })),
@@ -32,17 +26,14 @@ export const JobReducer = createReducer(
   })),
   on(JobActions.fetchJobsSuccess, (state, { jobs }) => ({
     ...state,
-    errors: { ...state.errors, jobs: '' },
     jobs,
   })),
   on(JobActions.fetchMyPostedJobsSuccess, (state, { myPostedJobs }) => ({
     ...state,
-    errors: { ...state.errors, myPostedJobs: '' },
     myPostedJobs,
   })),
   on(JobActions.fetchMyCurrentJobsSuccess, (state, { myCurrentJobs }) => ({
     ...state,
-    errors: { ...state.errors, myCurrentJobs: '' },
     myCurrentJobs,
   }))
 );

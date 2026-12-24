@@ -2,7 +2,7 @@
 
 <ng-template #editor>
   <jb-job-gallery
-    [attr.inert]="pending || saved ? '' : null"
+    [attr.inert]="pending ? '' : null"
     [job]="job"
     [editMode]="true"
     (changes)="changes = $event"
@@ -11,16 +11,14 @@
   <div class="jb-job-detail-form-wrapper">
     <div class="jb-job-detail-wrapper">
       <jb-prompt
-        *ngIf="actionError"
-        [prompt]="
-          (actionError | translate) + (imageError ? ' ' + imageError : '')
-        "
+        *ngIf="invalidSchedule"
+        [prompt]="'job-detail.form.error.schedule' | translate"
       ></jb-prompt>
       <jb-job-form
         formId="job-editor"
         [job]="job"
         (save)="save($event)"
-        [attr.inert]="pending || saved ? '' : null"
+        [attr.inert]="pending ? '' : null"
       ></jb-job-form>
     </div>
   </div>
@@ -28,7 +26,7 @@
     <button
       type="submit"
       form="job-editor"
-      [disabled]="pending || saved"
+      [disabled]="pending"
       class="btn btn-primary jb-job-accept-button btn-lg active jb-navbar-btn jb-btn-l jb-bg-clr-green jb-ft-pst-ctr jb-bdr-r-10"
     >
       <div class="jb-sd-ft">

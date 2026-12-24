@@ -47,12 +47,12 @@ class JobAssignmentTests extends JobApiTest {
     }
 
     @Test
-    void changeStatusAllowsCompletionAndRejectsReopening() throws Exception {
+    void changeStatusAllowsCompletionAndReopeningByAnotherUser() throws Exception {
         mvc.perform(post(jobPath + "/accept").session(worker)).andExpect(status().isOk());
         String path = jobPath + "/status";
         mvc.perform(patch(path).session(worker).contentType(APPLICATION_JSON).content("{\"status\":\"COMPLETED\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
-        mvc.perform(patch(path).session(worker).contentType(APPLICATION_JSON).content("{\"status\":\"IN_PROGRESS\"}"))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("INVALID_TRANSITION"));
+        mvc.perform(patch(path).session(poster).contentType(APPLICATION_JSON).content("{\"status\":\"IN_PROGRESS\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_PROGRESS"));
     }
 }

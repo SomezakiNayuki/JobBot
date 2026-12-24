@@ -27,7 +27,8 @@
 }
 
 .jb-icon-teal {
-  filter: brightness(0) saturate(100%) invert(46%) sepia(42%) saturate(6287%) hue-rotate(151deg) brightness(99%) contrast(101%);
+  filter: brightness(0) saturate(100%) invert(46%) sepia(42%) saturate(6287%)
+    hue-rotate(151deg) brightness(99%) contrast(101%);
 }
 
 .jb-i-stars {

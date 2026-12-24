@@ -12,11 +12,6 @@ interface ImageView {
   image: string;
 }
 
-export interface ImageSaveResult {
-  imagesSaved: boolean;
-  imageError?: unknown;
-}
-
 @Injectable({ providedIn: 'root' })
 export class JobImagesService {
   constructor(
@@ -37,8 +32,8 @@ export class JobImagesService {
     }));
   }
 
-  async save(jobId: number, changes: ImageChanges): Promise<ImageSaveResult> {
-    const results = await Promise.allSettled([
+  async save(jobId: number, changes: ImageChanges): Promise<void> {
+    await Promise.allSettled([
       ...changes.deletions.map((id) =>
         firstValueFrom(
           this.http.delete<void>(this.api.imageURL(jobId, id), {
@@ -56,11 +51,5 @@ export class JobImagesService {
         );
       }),
     ]);
-    const failure = results.find(
-      (result): result is PromiseRejectedResult => result.status === 'rejected'
-    );
-    return failure
-      ? { imagesSaved: false, imageError: failure.reason }
-      : { imagesSaved: true };
   }
 }

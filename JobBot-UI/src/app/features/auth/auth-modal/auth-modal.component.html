@@ -80,7 +80,11 @@
             [formControlName]="ID_CARD_NUMBER"
           ></jb-input>
         </ng-container>
-        <button type="button" class="btn btn-link jb-ft-classic" (click)="editCredentials()">
+        <button
+          type="button"
+          class="btn btn-link jb-ft-classic"
+          (click)="editCredentials()"
+        >
           {{ 'auth-modal.registerForm.back' | translate }}
         </button>
         <button
