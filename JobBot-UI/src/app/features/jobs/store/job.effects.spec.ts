@@ -28,6 +28,25 @@ describe('JobEffects', () => {
   afterEach(() => actions.complete());
 
   describe('fetchJobs', () => {
+    it('reports a failed load and still accepts a retry', fakeAsync(() => {
+      const publish = jasmine.createSpy('publish');
+      effects.fetchJobs$.subscribe(publish);
+      service.getJobs.and.rejectWith({
+        error: { detail: 'Server unavailable.' },
+      });
+      actions.next(JobActions.fetchJobs());
+      flushMicrotasks();
+      expect(publish).toHaveBeenCalledWith(
+        JobActions.fetchFailed({ list: 'jobs', message: 'Server unavailable.' })
+      );
+      service.getJobs.and.resolveTo([]);
+      actions.next(JobActions.fetchJobs());
+      flushMicrotasks();
+      expect(publish).toHaveBeenCalledWith(
+        JobActions.fetchJobsSuccess({ jobs: [] })
+      );
+    }));
+
     it('publishes dashboard jobs in server order', fakeAsync(() => {
       const jobs = [makeJob({ id: 2 }), makeJob({ id: 1 })];
       service.getJobs.and.resolveTo(jobs);

@@ -25,7 +25,7 @@ export function makeJob(overrides: Partial<Job> = {}): Job {
       employerId: 1,
       employeeId: null,
       available: true,
-      jobStatusEnum: JobStatusEnum.POSTING,
+      status: JobStatusEnum.POSTING,
       time: new Time([2027, 6, 1, 14, 30]),
     },
     overrides

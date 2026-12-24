@@ -1,5 +1,10 @@
 import {
-  HttpClientTestingModule,
+  HttpClient,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
+import {
+  provideHttpClientTesting,
   HttpTestingController,
 } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
@@ -7,20 +12,24 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { firstValueFrom } from 'rxjs';
 
 import { UserActions } from '../store/user.action';
+import { sessionInterceptor } from './session.interceptor';
 import { UserService } from './user.service';
 
 describe('UserService', () => {
   const api = 'http://localhost:8080/api/user';
   const credentials = { email: 'alex@example.com', password: 'sample' };
-  const user = { id: 2, username: 'Alex', email: credentials.email };
+  const user = { id: 2, username: 'Alex' };
   let users: UserService;
   let store: MockStore;
   let http: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [provideMockStore({ initialState: { user: { user: null } } })],
+      providers: [
+        provideHttpClient(withInterceptors([sessionInterceptor])),
+        provideHttpClientTesting(),
+        provideMockStore({ initialState: { user: { user: null } } }),
+      ],
     });
     store = TestBed.inject(MockStore);
     spyOn(store, 'dispatch');
@@ -36,7 +45,7 @@ describe('UserService', () => {
     {
       name: 'registerUser',
       path: '/create',
-      send: () => users.registerUser(credentials),
+      send: () => users.registerUser({ ...credentials, username: 'Alex' }),
     },
     {
       name: 'authenticateUser',
@@ -74,9 +83,22 @@ describe('UserService', () => {
       spyOn(Storage.prototype, 'getItem').and.callFake((key) =>
         key === 'currentUserEmail' ? credentials.email : credentials.password
       );
-      const login = spyOn(users, 'authenticateUser').and.resolveTo({});
+      const login = spyOn(users, 'authenticateUser').and.resolveTo();
       users.autoLogin();
       expect(login).toHaveBeenCalledOnceWith(credentials);
+    });
+
+    it('clears invalid saved credentials and explains the failure', async () => {
+      spyOn(Storage.prototype, 'getItem').and.returnValue('old');
+      spyOn(users, 'authenticateUser').and.rejectWith({
+        status: 401,
+        error: { code: 'INVALID_CREDENTIALS', detail: 'Invalid login.' },
+      });
+      await users.autoLogin();
+      expect(sessionStorage.removeItem).toHaveBeenCalledWith(
+        'currentUserPassword'
+      );
+      expect(users.sessionError()).toBe('Invalid login.');
     });
 
     it('skips login without a saved session', () => {
@@ -90,7 +112,7 @@ describe('UserService', () => {
   describe('fetchUser', () => {
     it('stores the loaded profile', fakeAsync(() => {
       users.fetchUser(2);
-      http.expectOne(api + '/get/2').flush(user);
+      http.expectOne('http://localhost:8080/api/users/2').flush(user);
       flushMicrotasks();
       expect(store.dispatch).toHaveBeenCalledWith(
         UserActions.preserveUser({ user })
@@ -98,10 +120,10 @@ describe('UserService', () => {
     }));
 
     it('leaves the store untouched if loading fails', fakeAsync(() => {
-      spyOn(console, 'error');
-      users.fetchUser(2);
+      const result = users.fetchUser(2);
+      expectAsync(result).toBeRejected();
       http
-        .expectOne(api + '/get/2')
+        .expectOne('http://localhost:8080/api/users/2')
         .flush({}, { status: 404, statusText: 'Missing' });
       flushMicrotasks();
       expect(store.dispatch).not.toHaveBeenCalled();
@@ -127,21 +149,42 @@ describe('UserService', () => {
     subscription.unsubscribe();
   });
 
+  it('clears an expired session and propagates the server problem', async () => {
+    const request = firstValueFrom(
+      TestBed.inject(HttpClient).post(
+        '/api/jobs',
+        {},
+        { withCredentials: true }
+      )
+    );
+    const problem = { code: 'SIGN_IN_REQUIRED', detail: 'Please sign in.' };
+    http
+      .expectOne('/api/jobs')
+      .flush(problem, { status: 401, statusText: 'Unauthorized' });
+    await expectAsync(request).toBeRejectedWith(
+      jasmine.objectContaining({ error: problem })
+    );
+    expect(store.dispatch).toHaveBeenCalledWith(UserActions.clearUser());
+    expect(sessionStorage.removeItem).toHaveBeenCalledWith(
+      'currentUserPassword'
+    );
+  });
+
   describe('logout', () => {
     it('ends the server and local sessions', () => {
       users.logout();
       const request = http.expectOne({ method: 'POST', url: api + '/logout' });
       expect(request.request.withCredentials).toBeTrue();
-      request.flush({});
+      request.flush(null, { status: 204, statusText: 'No Content' });
       expect(store.dispatch).toHaveBeenCalledWith(UserActions.clearUser());
     });
 
     it('still clears the local user when the server is offline', () => {
-      spyOn(console, 'error');
       users.logout();
       http
         .expectOne(api + '/logout')
         .flush({}, { status: 500, statusText: 'Offline' });
+      expect(users.sessionError()).toBe('main-page.error.logout');
       expect(store.dispatch).toHaveBeenCalledWith(UserActions.clearUser());
     });
   });

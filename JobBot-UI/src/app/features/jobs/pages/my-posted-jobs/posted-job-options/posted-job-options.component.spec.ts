@@ -20,6 +20,7 @@ describe('PostedJobOptionsComponent', () => {
 
   it('emits only the clicked action', () => {
     const fixture = TestBed.createComponent(PostedJobOptionsComponent);
+    fixture.componentRef.setInput('canEdit', true);
     const edit = spyOn(fixture.componentInstance.edit, 'emit');
     const remove = spyOn(fixture.componentInstance.remove, 'emit');
     fixture.detectChanges();

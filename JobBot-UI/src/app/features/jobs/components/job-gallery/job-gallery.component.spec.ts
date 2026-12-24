@@ -39,7 +39,6 @@ describe('JobGalleryComponent', () => {
 
     it('clears previous images if loading the next job fails', async () => {
       const error = new Error('Offline');
-      const log = spyOn(console, 'error');
       gallery.images = [{ id: 4, url: 'previous.jpg' }];
       gallery.job = makeJob({ id: 8 });
       files.load.and.rejectWith(error);
@@ -47,7 +46,7 @@ describe('JobGalleryComponent', () => {
       await gallery.ngOnChanges();
 
       expect(gallery.images).toEqual([]);
-      expect(log).toHaveBeenCalledOnceWith(error);
+      expect(gallery.error).toBe('job-gallery.error.load');
     });
   });
 
@@ -72,6 +71,12 @@ describe('JobGalleryComponent', () => {
       const emit = spyOn(gallery.changes, 'emit');
       selectFile(file);
       expect(emit).toHaveBeenCalledOnceWith({ uploads: [file], deletions: [] });
+    });
+
+    it('rejects unsupported images before upload', () => {
+      selectFile(new File(['gif'], 'image.gif', { type: 'image/gif' }));
+      expect(gallery.images).toEqual([]);
+      expect(gallery.error).toBe('job-gallery.error.file');
     });
 
     it('ignores non-image files', () => {

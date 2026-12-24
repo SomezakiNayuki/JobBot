@@ -1,4 +1,8 @@
 <div *ngIf="jobs$ | async as jobs" class="jb-job-card-container">
+  <jb-prompt
+    *ngIf="errors()?.jobs as error"
+    [prompt]="error | translate"
+  ></jb-prompt>
   <div class="jb-job-card-column-left">
     <div *ngFor="let job of jobs.leftColumn">
       <jb-job-card [job]="job" (open)="dialog.show(job)"></jb-job-card>

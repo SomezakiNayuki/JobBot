@@ -3,6 +3,8 @@
   top: 32.5%;
   left: 50%;
   width: 675px;
+  max-height: 55%;
+  overflow-y: auto;
   padding: 5px;
 }
 

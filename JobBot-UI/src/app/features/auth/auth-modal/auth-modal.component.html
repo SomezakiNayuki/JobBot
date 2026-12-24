@@ -1,5 +1,6 @@
 <jb-modal
   [template]="authModalTemplate"
+  [closeDisabled]="pending"
   (closeEvent)="initAuthForm()"
 ></jb-modal>
 
@@ -9,7 +10,7 @@
   </div>
   <div class="jb-auth-container-bar jb-bg-clr-navy"></div>
   <div class="jb-auth-form-wrapper">
-    <form [formGroup]="authFormGroup">
+    <form [attr.inert]="pending ? '' : null" [formGroup]="authFormGroup">
       <jb-prompt
         *ngIf="!!authResponseError"
         [prompt]="authResponseError"
@@ -57,21 +58,33 @@
       <ng-container *ngIf="isRoleScreen">
         <jb-dropdown
           [placeholder]="'auth-modal.form.placeholder.workingRight' | translate"
-          [actionList]="['true', 'false']"
-          [formControlName]="WORK_ELIGIBILITY"
+          [actionList]="['Yes', 'No']"
+          [formControlName]="WORK_ELIGIBLE"
         ></jb-dropdown>
-        <jb-dropdown
-          *ngIf="authFormGroup.get(WORK_ELIGIBILITY).value == 'false'"
-          [type]="'typeahead'"
-          [placeholder]="'auth-modal.form.placeholder.visaType' | translate"
-          [actionList]="['500', '485']"
-          [formControlName]="VISA_TYPE"
-        ></jb-dropdown>
-        <jb-input
-          [placeholder]="'auth-modal.form.placeholder.idCardNumber' | translate"
-          [formControlName]="ID_CARD_NUMBER"
-        ></jb-input>
+        <ng-container *ngIf="authFormGroup.get(WORK_ELIGIBLE).value === 'Yes'">
+          <jb-dropdown
+            [placeholder]="'auth-modal.form.placeholder.citizen' | translate"
+            [actionList]="['Yes', 'No']"
+            [formControlName]="CITIZEN"
+          ></jb-dropdown>
+          <jb-dropdown
+            *ngIf="authFormGroup.get(CITIZEN).value === 'No'"
+            [placeholder]="'auth-modal.form.placeholder.visaType' | translate"
+            [actionList]="['500', '485', '186', '600', '0']"
+            [formControlName]="VISA_TYPE"
+          ></jb-dropdown>
+          <jb-input
+            [placeholder]="
+              'auth-modal.form.placeholder.idCardNumber' | translate
+            "
+            [formControlName]="ID_CARD_NUMBER"
+          ></jb-input>
+        </ng-container>
+        <button type="button" class="btn btn-link jb-ft-classic" (click)="editCredentials()">
+          {{ 'auth-modal.registerForm.back' | translate }}
+        </button>
         <button
+          type="button"
           class="btn btn-link jb-ft-classic jb-ft-clr-red"
           (click)="skipRoleScreenAndSubmit()"
         >
@@ -82,6 +95,7 @@
   </div>
   <div class="jb-auth-func-group">
     <button
+      [disabled]="pending"
       type="button"
       class="btn btn-link jb-auth-switch-button jb-ft-classic jb-ft-clr-teal"
       (click)="switchLoginRegister()"
@@ -94,6 +108,7 @@
       }}
     </button>
     <button
+      [disabled]="pending"
       (click)="onSubmit()"
       type="submit"
       class="btn btn-primary jb-auth-submit-button jb-btn-l-sqr jb-bdr-c jb-btn-clr-grey jb-btn-l-sqr"

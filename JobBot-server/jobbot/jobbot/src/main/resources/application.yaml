@@ -1,3 +1,23 @@
 spring:
-    profiles:
-        active: dev
+  application:
+    name: jobbot
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+springdoc:
+  swagger-ui:
+    url: /api.yaml
+    disable-swagger-default-url: true
+
+jobbot:
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:4200}

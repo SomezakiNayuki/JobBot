@@ -8,7 +8,7 @@ describe('JobDetailComponent', () => {
 
   beforeEach(() => {
     detail = new JobDetailComponent();
-    detail.job = makeJob({ jobStatusEnum: JobStatusEnum.IN_PROGRESS });
+    detail.job = makeJob({ status: JobStatusEnum.IN_PROGRESS });
     detail.canChangeStatus = true;
   });
 
@@ -18,7 +18,7 @@ describe('JobDetailComponent', () => {
     });
 
     it('falls back to posting when status is missing', () => {
-      detail.job = makeJob({ jobStatusEnum: undefined });
+      detail.job = makeJob({ status: undefined });
       expect(detail.currentStatus).toBe(JobStatusEnum.POSTING);
     });
   });

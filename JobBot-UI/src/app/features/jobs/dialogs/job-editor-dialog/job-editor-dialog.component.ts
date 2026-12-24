@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ViewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { apiErrorMessage } from 'src/app/core/api/api-error';
 import { JobFormComponent } from 'src/app/features/jobs/components/job-form/job-form.component';
 import { JobGalleryComponent } from 'src/app/features/jobs/components/job-gallery/job-gallery.component';
 import { ModalComponent } from 'src/app/shared/ui/modal/modal.component';
@@ -32,6 +33,7 @@ export class JobEditorDialogComponent {
   changes: ImageChanges = { uploads: [], deletions: [] };
   pending = false;
   saved = false;
+  imageError = '';
   actionError = '';
 
   constructor(private readonly jobService: JobService) {}
@@ -40,6 +42,7 @@ export class JobEditorDialogComponent {
     this.job = job;
     this.changes = { uploads: [], deletions: [] };
     this.saved = false;
+    this.imageError = '';
     this.actionError = '';
     this.modal.show();
   }
@@ -56,9 +59,12 @@ export class JobEditorDialogComponent {
       );
       this.saved = true;
       if (result.imagesSaved) this.modal.close();
-      else this.actionError = 'job-card-modal.error.images';
+      else {
+        this.actionError = 'job-card-modal.error.images';
+        this.imageError = apiErrorMessage(result.imageError);
+      }
     } catch (error) {
-      this.actionError = jobDialogError(error.status, 'save');
+      this.actionError = jobDialogError(error, 'save');
     } finally {
       this.pending = false;
     }

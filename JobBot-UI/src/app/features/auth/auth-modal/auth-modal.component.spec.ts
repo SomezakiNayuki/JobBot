@@ -51,7 +51,7 @@ describe('AuthModalComponent', () => {
 
   describe('login', () => {
     it('closes after successful authentication', fakeAsync(() => {
-      users.authenticateUser.and.resolveTo({});
+      users.authenticateUser.and.resolveTo();
       modal.authFormGroup.setValue(credentials);
       modal.onSubmit();
       flushMicrotasks();
@@ -61,7 +61,7 @@ describe('AuthModalComponent', () => {
 
     it('shows the server message when authentication fails', fakeAsync(() => {
       users.authenticateUser.and.rejectWith({
-        error: { message: 'Invalid login' },
+        error: { code: 'INVALID_CREDENTIALS', detail: 'Invalid login' },
       });
       modal.authFormGroup.setValue(credentials);
 
@@ -112,22 +112,51 @@ describe('AuthModalComponent', () => {
     });
 
     it('submits the supplied role details on a normal registration', fakeAsync(() => {
-      users.registerUser.and.resolveTo({});
+      users.registerUser.and.resolveTo();
       modal.onSubmit();
-      const details = { workEligibility: 'true', idCardNumber: '1234' };
+      const details = {
+        workEligible: 'Yes',
+        citizen: 'Yes',
+        idCardNumber: '1234',
+      };
       modal.authFormGroup.patchValue(details);
 
       modal.onSubmit();
       flushMicrotasks();
 
-      expect(users.registerUser).toHaveBeenCalledOnceWith(
-        jasmine.objectContaining(details)
-      );
+      expect(users.registerUser).toHaveBeenCalledOnceWith({
+        ...credentials,
+        username: 'Alex',
+        workEligible: true,
+        citizen: true,
+        idCardNumber: '1234',
+      });
       expect(close).toHaveBeenCalledTimes(1);
     }));
 
+    it('sends the selected visa only for a non-citizen', fakeAsync(() => {
+      users.registerUser.and.resolveTo();
+      modal.onSubmit();
+      modal.authFormGroup.patchValue({
+        workEligible: 'Yes',
+        citizen: 'No',
+        idCardNumber: 'example',
+        visaType: '186',
+      });
+      modal.onSubmit();
+      flushMicrotasks();
+      expect(users.registerUser).toHaveBeenCalledOnceWith({
+        ...credentials,
+        username: 'Alex',
+        workEligible: true,
+        citizen: false,
+        idCardNumber: 'example',
+        visaType: '186',
+      });
+    }));
+
     it('submits without the repeated password when role details are skipped', fakeAsync(() => {
-      users.registerUser.and.resolveTo({});
+      users.registerUser.and.resolveTo();
       modal.onSubmit();
 
       modal.skipRoleScreenAndSubmit();
@@ -135,14 +164,19 @@ describe('AuthModalComponent', () => {
 
       const request = users.registerUser.calls.first().args[0];
       expect(request.username).toBe('Alex');
-      expect(request.reEnterPassword).toBeUndefined();
+      expect(request).toEqual({
+        ...credentials,
+        username: 'Alex',
+        workEligible: false,
+        citizen: false,
+      });
       expect(close).toHaveBeenCalledTimes(1);
     }));
 
     describe('after a failed registration with skipped role details', () => {
       beforeEach(fakeAsync(() => {
         users.registerUser.and.rejectWith({
-          error: { message: 'Email already taken' },
+          error: { code: 'EMAIL_TAKEN', detail: 'Email already taken' },
         });
         modal.onSubmit();
         modal.skipRoleScreenAndSubmit();
@@ -154,15 +188,16 @@ describe('AuthModalComponent', () => {
         expect(close).not.toHaveBeenCalled();
       });
 
-      it('validates the role fields on a normal retry', () => {
+      it('returns to the editable account details and checks the password again', () => {
         modal.onSubmit();
 
-        expect(modal.authFormGroup.get('workEligibility').touched).toBeTrue();
+        expect(modal.isRoleScreen).toBeFalse();
+        expect(modal.authFormGroup.get('reEnterPassword').touched).toBeTrue();
         expect(users.registerUser).toHaveBeenCalledTimes(1);
       });
 
       it('blocks empty credentials after switching back to login', () => {
-        users.authenticateUser.and.resolveTo({});
+        users.authenticateUser.and.resolveTo();
         modal.switchLoginRegister();
         modal.onSubmit();
 

@@ -3,6 +3,13 @@ import { createAction, props } from '@ngrx/store';
 import JobStatusEnum from 'src/enums/job-status.enum';
 import Job from 'src/models/job.model';
 
+import { JobList } from './job.state';
+
+const fetchFailed = createAction(
+  '[job][fetch][failed]',
+  props<{ list: JobList; message: string }>()
+);
+
 const fetchJobs = createAction('[job][fetch]');
 
 const fetchJobsSuccess = createAction(
@@ -36,6 +43,7 @@ const jobStatusUpdated = createAction(
 );
 
 export const JobActions = {
+  fetchFailed,
   jobStatusUpdated,
   fetchJobs,
   fetchJobsSuccess,

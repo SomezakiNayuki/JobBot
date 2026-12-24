@@ -1,10 +1,13 @@
 <jb-job-list
+  [error]="deleteError || errors()?.myPostedJobs"
   [jobs]="jobs()"
   deadlineLabel="Complete in"
   (open)="dialog.show($event)"
 >
   <ng-template #actions let-job>
     <jb-posted-job-options
+      *ngIf="user()?.id === job.employerId"
+      [canEdit]="job.employeeId == null"
       (edit)="editor.show(job)"
       (remove)="deleteJob(job.id)"
     ></jb-posted-job-options>

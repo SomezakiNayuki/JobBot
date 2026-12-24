@@ -59,7 +59,9 @@ export class JobDetailsDialogComponent {
     return (
       this.statusMode === 'editable' &&
       !!user &&
-      user.id === this.job?.employeeId
+      user.id === this.job?.employeeId &&
+      (this.job.status === JobStatusEnum.IN_PROGRESS ||
+        this.job.status === JobStatusEnum.DELAYED)
     );
   }
 
@@ -74,29 +76,28 @@ export class JobDetailsDialogComponent {
     this.pending = true;
     this.actionError = '';
     try {
-      await this.jobService.acceptJob(this.job.id, this.user().id);
+      await this.jobService.acceptJob(this.job.id);
       this.modal.close();
     } catch (error) {
-      this.actionError = jobDialogError(error.status, 'accept');
+      this.actionError = jobDialogError(error, 'accept');
     } finally {
       this.pending = false;
     }
   }
 
   async changeStatus(status: JobStatusEnum): Promise<void> {
-    if (
-      !this.canChangeStatus ||
-      this.pending ||
-      status === this.job.jobStatusEnum
-    )
+    if (!this.canChangeStatus || this.pending || status === this.job.status)
       return;
     this.pending = true;
     this.actionError = '';
     try {
-      await this.jobService.setJobStatus(this.job.id, status);
-      this.job = { ...this.job, jobStatusEnum: status };
+      const savedStatus = await this.jobService.setJobStatus(
+        this.job.id,
+        status
+      );
+      this.job = { ...this.job, status: savedStatus };
     } catch (error) {
-      this.actionError = jobDialogError(error.status, 'status');
+      this.actionError = jobDialogError(error, 'status');
     } finally {
       this.pending = false;
     }

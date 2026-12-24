@@ -1,11 +1,16 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { firstValueFrom, map, Observable } from 'rxjs';
 
+import { apiErrorMessage } from 'src/app/core/api/api-error';
 import { UserActions } from 'src/app/features/auth/store/user.action';
 import { UserSelectors } from 'src/app/features/auth/store/user.selectors';
-import User from 'src/models/user.model';
+import User, {
+  Credentials,
+  Registration,
+  SessionResponse,
+} from 'src/models/user.model';
 
 import { UserApiService } from './user-api.service';
 
@@ -13,52 +18,29 @@ import { UserApiService } from './user-api.service';
   providedIn: 'root',
 })
 export class UserService {
+  readonly sessionError = signal('');
+
   constructor(
     private readonly http: HttpClient,
     private readonly store: Store,
     private readonly userApi: UserApiService
   ) {}
 
-  public registerUser(registerUserRequest: any): Promise<any> {
-    return new Promise((resolve, reject) => {
-      firstValueFrom(
-        this.http.post(this.userApi.getCreateUserURL(), registerUserRequest, {
-          withCredentials: true,
-        })
-      )
-        .then((response) => {
-          // TODO: Dev function, to be removed in PROD
-          this.saveSession(
-            registerUserRequest.email,
-            registerUserRequest.password
-          );
-          this.preserveUser(response);
-          return resolve(response);
-        })
-        .catch((error) => reject(error));
-    });
+  registerUser(request: Registration): Promise<void> {
+    return this.startSession(this.userApi.getCreateUserURL(), request);
   }
 
-  public authenticateUser(authenticateRequest: any): Promise<any> {
-    return new Promise((resolve, reject) => {
-      firstValueFrom(
-        this.http.post(
-          this.userApi.getAuthenticateUserURL(),
-          authenticateRequest,
-          { withCredentials: true }
-        )
-      )
-        .then((response) => {
-          // TODO: Dev function, to be removed in PROD
-          this.saveSession(
-            authenticateRequest.email,
-            authenticateRequest.password
-          );
-          this.preserveUser(response);
-          return resolve(response);
-        })
-        .catch((error) => reject(error));
-    });
+  authenticateUser(request: Credentials): Promise<void> {
+    return this.startSession(this.userApi.getAuthenticateUserURL(), request);
+  }
+
+  private async startSession(url: string, request: Credentials): Promise<void> {
+    const response = await firstValueFrom(
+      this.http.post<SessionResponse>(url, request, { withCredentials: true })
+    );
+    await this.fetchUser(response.payload.userId);
+    this.sessionError.set('');
+    this.saveSession(request.email, request.password);
   }
 
   // TODO: Dev function, to be removed in PROD
@@ -67,34 +49,30 @@ export class UserService {
     sessionStorage.setItem('currentUserPassword', password);
   }
 
-  // TODO: Dev function, to be removed in PROD
-  private endSession(key: string): void {
-    sessionStorage.removeItem(key);
+  clearSession(): void {
+    sessionStorage.removeItem('currentUserEmail');
+    sessionStorage.removeItem('currentUserPassword');
+    this.store.dispatch(UserActions.clearUser());
   }
 
   // TODO: Dev function, to be removed in PROD
-  public autoLogin(): void {
-    const email: string = sessionStorage.getItem('currentUserEmail');
-    const password: string = sessionStorage.getItem('currentUserPassword');
-    if (email && password) {
-      this.authenticateUser({ email: email, password: password });
+  public async autoLogin(): Promise<void> {
+    const email = sessionStorage.getItem('currentUserEmail');
+    const password = sessionStorage.getItem('currentUserPassword');
+    if (!email || !password) return;
+    try {
+      await this.authenticateUser({ email, password });
+    } catch (error) {
+      if (error?.status === 401) this.clearSession();
+      this.sessionError.set(apiErrorMessage(error, 'main-page.error.restore'));
     }
   }
 
-  private preserveUser(response: any): void {
-    this.fetchUser(response.payload.userId);
-  }
-
-  public fetchUser(userId: number): void {
-    firstValueFrom(this.http.get(this.userApi.getGetUserURL(userId)))
-      .then((response) => {
-        this.store.dispatch(
-          UserActions.preserveUser({ user: response as User })
-        );
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+  async fetchUser(userId: number): Promise<void> {
+    const user = await firstValueFrom(
+      this.http.get<User>(this.userApi.getGetUserURL(userId))
+    );
+    this.store.dispatch(UserActions.preserveUser({ user }));
   }
 
   public isLoggedIn$(): Observable<boolean> {
@@ -103,14 +81,14 @@ export class UserService {
 
   public logout(): void {
     this.http
-      .post(this.userApi.getLogoutURL(), null, { withCredentials: true })
+      .post<void>(this.userApi.getLogoutURL(), null, { withCredentials: true })
       .subscribe({
-        error: (error) => console.error('Could not end server session', error),
+        error: (error) =>
+          this.sessionError.set(
+            apiErrorMessage(error, 'main-page.error.logout')
+          ),
       });
-    // TODO: Dev function, to be removed in PROD
-    this.endSession('currentUserEmail');
-    this.endSession('currentUserPassword');
-    this.store.dispatch(UserActions.clearUser());
+    this.clearSession();
   }
 
   public getUser$(): Observable<User | null> {

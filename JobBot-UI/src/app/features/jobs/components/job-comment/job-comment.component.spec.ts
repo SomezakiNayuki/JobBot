@@ -14,7 +14,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { JobCommentComponent } from './job-comment.component';
 
 describe('JobCommentComponent', () => {
-  const api = 'http://localhost:8080/api/job';
+  const api = 'http://localhost:8080/api/jobs';
   const alice = { id: 1, username: 'Alice' };
   const bob = { id: 2, username: 'Bob' };
   const question = { id: 10, author: bob, content: 'When?', replyToUser: null };
@@ -51,9 +51,7 @@ describe('JobCommentComponent', () => {
   function load(comments: object[]) {
     fixture.componentRef.setInput('jobId', 7);
     fixture.detectChanges();
-    http
-      .expectOne({ method: 'GET', url: api + '/get/7/comments' })
-      .flush(comments);
+    http.expectOne({ method: 'GET', url: api + '/7/comments' }).flush(comments);
     flushMicrotasks();
     fixture.detectChanges();
   }
@@ -76,7 +74,7 @@ describe('JobCommentComponent', () => {
       fixture.componentRef.setInput('jobId', 7);
       fixture.detectChanges();
       http
-        .expectOne(api + '/get/7/comments')
+        .expectOne(api + '/7/comments')
         .flush({}, { status: 500, statusText: 'Offline' });
       flushMicrotasks();
       fixture.detectChanges();
@@ -111,7 +109,7 @@ describe('JobCommentComponent', () => {
 
       click('.jb-comment-submit-button');
 
-      http.expectNone(api + '/addComment/7');
+      http.expectNone(api + '/7/comments');
       expect(root.querySelector('.jb-job-comment')).toBeNull();
     }));
 
@@ -121,7 +119,7 @@ describe('JobCommentComponent', () => {
 
       click('.jb-comment-submit-button');
 
-      http.expectNone(api + '/addComment/7');
+      http.expectNone(api + '/7/comments');
       expect(root.querySelector('jb-prompt')).not.toBeNull();
     }));
 
@@ -132,13 +130,16 @@ describe('JobCommentComponent', () => {
       click('.jb-comment-submit-button');
       const request = http.expectOne({
         method: 'POST',
-        url: api + '/addComment/7',
+        url: api + '/7/comments',
       });
       expect(request.request.withCredentials).toBeTrue();
       expect(request.request.body.content).toBe('Hello');
       expect(request.request.body.replyToUserId).toBeUndefined();
       request.flush({
-        payload: { id: 12, author: alice, content: 'Hello', replyToUser: null },
+        id: 12,
+        author: alice,
+        content: 'Hello',
+        replyToUser: null,
       });
       flushMicrotasks();
       fixture.detectChanges();
@@ -153,13 +154,12 @@ describe('JobCommentComponent', () => {
       click('.jb-i-reply');
       type('Today');
       click('.jb-comment-submit-button');
-      const request = http.expectOne(api + '/addComment/7');
+      const request = http.expectOne(api + '/7/comments');
       expect(request.request.body).toEqual({
-        authorId: 1,
         content: 'Today',
         replyToUserId: 2,
       });
-      request.flush({ payload: reply });
+      request.flush(reply);
       flushMicrotasks();
       fixture.detectChanges();
       expect(root.textContent).toContain('Alice replied to Bob: Today');
@@ -172,7 +172,7 @@ describe('JobCommentComponent', () => {
       const textarea = type('Draft');
       click('.jb-comment-submit-button');
       http
-        .expectOne(api + '/addComment/7')
+        .expectOne(api + '/7/comments')
         .flush({}, { status: 401, statusText: 'Unauthorized' });
       flushMicrotasks();
       fixture.detectChanges();
@@ -188,7 +188,7 @@ describe('JobCommentComponent', () => {
       click('.jb-i-close');
       const deletion = http.expectOne({
         method: 'DELETE',
-        url: api + '/deleteComment/7/1/11',
+        url: api + '/7/comments/11',
       });
       expect(deletion.request.withCredentials).toBeTrue();
       deletion.flush({});
@@ -204,11 +204,15 @@ describe('JobCommentComponent', () => {
 
       click('.jb-i-close');
       http
-        .expectOne(api + '/deleteComment/7/1/11')
-        .flush({}, { status: 403, statusText: 'Forbidden' });
+        .expectOne(api + '/7/comments/11')
+        .flush(
+          { code: 'NOT_OWNER', detail: 'Only the owner can delete.' },
+          { status: 403, statusText: 'Forbidden' }
+        );
       flushMicrotasks();
       fixture.detectChanges();
       expect(root.textContent).toContain('Alice replied to Bob: Today');
+      expect(root.textContent).toContain('Only the owner can delete.');
     }));
   });
 });
