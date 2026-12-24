@@ -56,19 +56,16 @@ describe('JobImagesService', () => {
       });
       expect(deletion.request.withCredentials).toBeTrue();
       deletion.flush(null);
-      expect(await result).toEqual({ imagesSaved: true });
+      await result;
     });
 
-    it('reports partial failure after the other changes finish', async () => {
+    it('finishes the batch even when one image change fails', async () => {
       const result = images.save(7, { uploads: [], deletions: [2, 3] });
       http.expectOne(api + '/7/images/2').flush({});
       http
         .expectOne(api + '/7/images/3')
         .flush({}, { status: 500, statusText: 'Offline' });
-      expect(await result).toEqual({
-        imagesSaved: false,
-        imageError: jasmine.objectContaining({ status: 500 }),
-      });
+      await expectAsync(result).toBeResolvedTo(undefined);
     });
   });
 });

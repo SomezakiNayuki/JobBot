@@ -45,7 +45,7 @@ describe('JobService', () => {
 
   beforeEach(() => {
     images = jasmine.createSpyObj('JobImagesService', ['save']);
-    images.save.and.resolveTo({ imagesSaved: true });
+    images.save.and.resolveTo();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -69,7 +69,7 @@ describe('JobService', () => {
       expect(request.request.withCredentials).toBeTrue();
       expect(images.save).not.toHaveBeenCalled();
       request.flush(job, { status: 201, statusText: 'Created' });
-      expect(await result).toEqual({ imagesSaved: true });
+      await result;
       expect(images.save).toHaveBeenCalledWith(7, changes);
       expect(store.dispatch).toHaveBeenCalledWith(JobActions.fetchJobs());
       expect(store.dispatch).toHaveBeenCalledWith(
@@ -77,14 +77,14 @@ describe('JobService', () => {
       );
     });
 
-    it('updates an existing job and reports an image failure separately', async () => {
-      images.save.and.resolveTo({ imagesSaved: false });
+    it('updates an existing job before saving image changes', async () => {
       const result = service.saveJob(jobDraft, changes, 7);
       const request = http.expectOne({ method: 'PUT', url: api + '/jobs/7' });
       expect(request.request.body).toEqual(input);
       expect(request.request.withCredentials).toBeTrue();
       request.flush(job);
-      expect(await result).toEqual({ imagesSaved: false });
+      await result;
+      expect(images.save).toHaveBeenCalledOnceWith(7, changes);
     });
 
     it('skips image changes when the server rejects the job', async () => {

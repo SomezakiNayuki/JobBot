@@ -32,6 +32,14 @@ class JobTests {
         assertEquals(JobStatus.EXPIRED, job.statusAt(start.plusSeconds(1)));
     }
 
+    @Test
+    void statusCanChangeWithoutAnAssignmentOrPriorTransition() {
+        job.changeStatus(JobStatus.COMPLETED);
+        assertEquals(JobStatus.COMPLETED, job.getStatus());
+        job.changeStatus(JobStatus.IN_PROGRESS);
+        assertEquals(JobStatus.IN_PROGRESS, job.getStatus());
+    }
+
     private void update(String pay) {
         job.update("Moving", new BigDecimal(pay), "Sydney", start, "Move boxes", now);
     }

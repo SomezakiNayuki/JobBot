@@ -8,12 +8,10 @@ import { JobCommentComponent } from 'src/app/features/jobs/components/job-commen
 import { JobDetailComponent } from 'src/app/features/jobs/components/job-detail/job-detail.component';
 import { JobGalleryComponent } from 'src/app/features/jobs/components/job-gallery/job-gallery.component';
 import { ModalComponent } from 'src/app/shared/ui/modal/modal.component';
-import { PromptComponent } from 'src/app/shared/ui/prompt/prompt.component';
 import JobStatusEnum from 'src/enums/job-status.enum';
 import Job from 'src/models/job.model';
 
 import { JobService } from '../../data-access/job.service';
-import { jobDialogError } from '../job-dialog-error';
 
 @Component({
   standalone: true,
@@ -24,7 +22,6 @@ import { jobDialogError } from '../job-dialog-error';
     JobDetailComponent,
     JobGalleryComponent,
     ModalComponent,
-    PromptComponent,
   ],
   selector: 'jb-job-details-dialog',
   templateUrl: './job-details-dialog.component.html',
@@ -33,11 +30,10 @@ import { jobDialogError } from '../job-dialog-error';
 export class JobDetailsDialogComponent {
   @ViewChild(ModalComponent) private modal: ModalComponent;
   @Input() allowAccept = false;
-  @Input() statusMode: 'hidden' | 'readonly' | 'editable' = 'hidden';
+  @Input() showStatus = true;
   job: Job;
   readonly user = this.store.selectSignal(UserSelectors.user);
   pending = false;
-  actionError = '';
 
   constructor(
     private readonly store: Store,
@@ -55,31 +51,22 @@ export class JobDetailsDialogComponent {
   }
 
   get canChangeStatus(): boolean {
-    const user = this.user();
-    return (
-      this.statusMode === 'editable' &&
-      !!user &&
-      user.id === this.job?.employeeId &&
-      (this.job.status === JobStatusEnum.IN_PROGRESS ||
-        this.job.status === JobStatusEnum.DELAYED)
-    );
+    return !!this.user();
   }
 
   show(job: Job): void {
     this.job = job;
-    this.actionError = '';
     this.modal.show();
   }
 
   async acceptJob(): Promise<void> {
     if (!this.canAccept || this.pending) return;
     this.pending = true;
-    this.actionError = '';
     try {
       await this.jobService.acceptJob(this.job.id);
       this.modal.close();
-    } catch (error) {
-      this.actionError = jobDialogError(error, 'accept');
+    } catch {
+      // Keep the dialog open if the job was not accepted.
     } finally {
       this.pending = false;
     }
@@ -89,15 +76,14 @@ export class JobDetailsDialogComponent {
     if (!this.canChangeStatus || this.pending || status === this.job.status)
       return;
     this.pending = true;
-    this.actionError = '';
     try {
       const savedStatus = await this.jobService.setJobStatus(
         this.job.id,
         status
       );
       this.job = { ...this.job, status: savedStatus };
-    } catch (error) {
-      this.actionError = jobDialogError(error, 'status');
+    } catch {
+      // Keep the last saved status.
     } finally {
       this.pending = false;
     }

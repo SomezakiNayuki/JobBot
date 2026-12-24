@@ -1,4 +1,3 @@
-<jb-prompt *ngIf="loadError" [prompt]="loadError | translate"></jb-prompt>
 <ng-container *ngFor="let row of rows">
   <div class="jb-job-comment-item jb-bdr-r-10 jb-bg-clr-grey jb-mt-10 jb-mb-10">
     <p class="jb-job-comment jb-ft-normal jb-mt-5 jb-mb-5">
@@ -40,7 +39,6 @@
       ></ng-template>
     </ng-container>
   </div>
-  <jb-prompt *ngIf="row.error" [prompt]="row.error | translate"></jb-prompt>
   <div
     *ngIf="user()"
     class="jb-anmt-dropdown"
@@ -53,7 +51,6 @@
   </div>
 </ng-container>
 
-<jb-prompt *ngIf="post.error" [prompt]="post.error | translate"></jb-prompt>
 <ng-container *ngIf="user() && loaded">
   <ng-container
     *ngTemplateOutlet="replyInput; context: { $implicit: post }"

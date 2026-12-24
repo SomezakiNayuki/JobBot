@@ -75,6 +75,7 @@ describe('AuthModalComponent', () => {
     it('marks empty fields without contacting the server', () => {
       modal.onSubmit();
       expect(modal.authFormGroup.get('email').touched).toBeTrue();
+      expect(modal.authResponseError).toBe('auth-modal.error.fields');
       expect(users.authenticateUser).not.toHaveBeenCalled();
     });
   });
@@ -87,6 +88,13 @@ describe('AuthModalComponent', () => {
         username: 'Alex',
         reEnterPassword: credentials.password,
       });
+    });
+
+    it('shows the required fields message for a missing username', () => {
+      modal.authFormGroup.get('username').setValue('');
+      modal.onSubmit();
+      expect(modal.authResponseError).toBe('auth-modal.error.fields');
+      expect(users.registerUser).not.toHaveBeenCalled();
     });
 
     it('keeps mismatched passwords on the registration screen', () => {

@@ -14,7 +14,6 @@ const myCurrentJobs = createSelector(
 );
 
 export const JobSelectors = {
-  errors: createSelector(jobFeature, (state) => state.errors),
   jobs,
   myPostedJobs,
   myCurrentJobs,

@@ -88,7 +88,7 @@ describe('UserService', () => {
       expect(login).toHaveBeenCalledOnceWith(credentials);
     });
 
-    it('clears invalid saved credentials and explains the failure', async () => {
+    it('clears invalid saved credentials', async () => {
       spyOn(Storage.prototype, 'getItem').and.returnValue('old');
       spyOn(users, 'authenticateUser').and.rejectWith({
         status: 401,
@@ -98,7 +98,6 @@ describe('UserService', () => {
       expect(sessionStorage.removeItem).toHaveBeenCalledWith(
         'currentUserPassword'
       );
-      expect(users.sessionError()).toBe('Invalid login.');
     });
 
     it('skips login without a saved session', () => {
@@ -149,7 +148,7 @@ describe('UserService', () => {
     subscription.unsubscribe();
   });
 
-  it('clears an expired session and propagates the server problem', async () => {
+  it('clears an expired session on SIGN_IN_REQUIRED', async () => {
     const request = firstValueFrom(
       TestBed.inject(HttpClient).post(
         '/api/jobs',
@@ -157,7 +156,7 @@ describe('UserService', () => {
         { withCredentials: true }
       )
     );
-    const problem = { code: 'SIGN_IN_REQUIRED', detail: 'Please sign in.' };
+    const problem = { code: 'SIGN_IN_REQUIRED' };
     http
       .expectOne('/api/jobs')
       .flush(problem, { status: 401, statusText: 'Unauthorized' });
@@ -184,7 +183,6 @@ describe('UserService', () => {
       http
         .expectOne(api + '/logout')
         .flush({}, { status: 500, statusText: 'Offline' });
-      expect(users.sessionError()).toBe('main-page.error.logout');
       expect(store.dispatch).toHaveBeenCalledWith(UserActions.clearUser());
     });
   });

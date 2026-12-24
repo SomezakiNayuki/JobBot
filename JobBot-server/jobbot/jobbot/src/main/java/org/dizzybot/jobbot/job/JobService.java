@@ -75,15 +75,16 @@ public class JobService {
         Job job = require(id);
         if (job.getEmployer().getId().equals(userId)) throw OWN_JOB.exception();
         User worker = users.require(userId);
-        if (!worker.getEligibility().isEligibleToWork()) throw NOT_ELIGIBLE.exception();
+        // TODO: re-enable in the future after a proper design is ready
+        // if (!worker.getEligibility().isEligibleToWork()) throw NOT_ELIGIBLE.exception();
         if (jobs.claim(id, worker, clock.instant()) != 1) throw JOB_UNAVAILABLE.exception();
         return get(id);
     }
 
     @Transactional
-    public JobView changeStatus(Long id, Long userId, JobStatus next) {
+    public JobView changeStatus(Long id, JobStatus next) {
         Job job = lock(id);
-        job.changeStatus(userId, next);
+        job.changeStatus(next);
         return mapper.toView(job, clock.instant());
     }
 

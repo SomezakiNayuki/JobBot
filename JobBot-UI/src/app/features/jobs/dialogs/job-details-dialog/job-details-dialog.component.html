@@ -5,14 +5,9 @@
   <div class="jb-modal-container-bar jb-bg-clr-navy"></div>
   <div class="jb-job-detail-form-wrapper">
     <div class="jb-job-detail-wrapper">
-      <jb-prompt
-        *ngIf="actionError"
-        [prompt]="actionError | translate"
-      ></jb-prompt>
-
       <jb-job-detail
         [job]="job"
-        [showStatus]="statusMode !== 'hidden'"
+        [showStatus]="showStatus"
         [canChangeStatus]="canChangeStatus"
         [pending]="pending"
         (statusChange)="changeStatus($event)"

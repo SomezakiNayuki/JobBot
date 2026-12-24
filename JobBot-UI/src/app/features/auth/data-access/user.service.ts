@@ -1,9 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { firstValueFrom, map, Observable } from 'rxjs';
 
-import { apiErrorMessage } from 'src/app/core/api/api-error';
 import { UserActions } from 'src/app/features/auth/store/user.action';
 import { UserSelectors } from 'src/app/features/auth/store/user.selectors';
 import User, {
@@ -18,8 +17,6 @@ import { UserApiService } from './user-api.service';
   providedIn: 'root',
 })
 export class UserService {
-  readonly sessionError = signal('');
-
   constructor(
     private readonly http: HttpClient,
     private readonly store: Store,
@@ -39,7 +36,6 @@ export class UserService {
       this.http.post<SessionResponse>(url, request, { withCredentials: true })
     );
     await this.fetchUser(response.payload.userId);
-    this.sessionError.set('');
     this.saveSession(request.email, request.password);
   }
 
@@ -64,7 +60,6 @@ export class UserService {
       await this.authenticateUser({ email, password });
     } catch (error) {
       if (error?.status === 401) this.clearSession();
-      this.sessionError.set(apiErrorMessage(error, 'main-page.error.restore'));
     }
   }
 
@@ -82,12 +77,7 @@ export class UserService {
   public logout(): void {
     this.http
       .post<void>(this.userApi.getLogoutURL(), null, { withCredentials: true })
-      .subscribe({
-        error: (error) =>
-          this.sessionError.set(
-            apiErrorMessage(error, 'main-page.error.logout')
-          ),
-      });
+      .subscribe({ error: () => {} });
     this.clearSession();
   }
 

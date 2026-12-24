@@ -62,7 +62,7 @@ public class JobController implements JobsApi {
 
     @Override
     public ResponseEntity<JobView> changeStatus(Long id, StatusChange input) {
-        return ResponseEntity.ok(jobs.changeStatus(id, session.requireUserId(),
+        return ResponseEntity.ok(jobs.changeStatus(id,
                 JobStatus.valueOf(input.getStatus().name())));
     }
 }

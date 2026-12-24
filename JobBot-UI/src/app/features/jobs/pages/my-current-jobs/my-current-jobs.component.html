@@ -1,6 +1,2 @@
-<jb-job-list
-  [error]="errors()?.myCurrentJobs"
-  [jobs]="jobs()"
-  (open)="dialog.show($event)"
-></jb-job-list>
-<jb-job-details-dialog #dialog statusMode="editable"></jb-job-details-dialog>
+<jb-job-list [jobs]="jobs()" (open)="dialog.show($event)"></jb-job-list>
+<jb-job-details-dialog #dialog></jb-job-details-dialog>

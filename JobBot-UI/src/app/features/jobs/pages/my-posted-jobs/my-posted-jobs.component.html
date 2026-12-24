@@ -1,5 +1,4 @@
 <jb-job-list
-  [error]="deleteError || errors()?.myPostedJobs"
   [jobs]="jobs()"
   deadlineLabel="Complete in"
   (open)="dialog.show($event)"
@@ -13,5 +12,5 @@
     ></jb-posted-job-options>
   </ng-template>
 </jb-job-list>
-<jb-job-details-dialog #dialog statusMode="readonly"></jb-job-details-dialog>
+<jb-job-details-dialog #dialog></jb-job-details-dialog>
 <jb-job-editor-dialog #editor></jb-job-editor-dialog>

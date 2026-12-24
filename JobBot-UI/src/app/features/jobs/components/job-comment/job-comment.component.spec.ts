@@ -70,7 +70,7 @@ describe('JobCommentComponent', () => {
   }
 
   describe('ngOnChanges', () => {
-    it('shows an error when comments cannot load', fakeAsync(() => {
+    it('keeps the composer hidden if comments cannot load', fakeAsync(() => {
       fixture.componentRef.setInput('jobId', 7);
       fixture.detectChanges();
       http
@@ -78,7 +78,7 @@ describe('JobCommentComponent', () => {
         .flush({}, { status: 500, statusText: 'Offline' });
       flushMicrotasks();
       fixture.detectChanges();
-      expect(root.querySelector('jb-prompt')).not.toBeNull();
+      expect(root.querySelector('jb-prompt')).toBeNull();
       expect(root.querySelector('textarea')).toBeNull();
     }));
 
@@ -120,7 +120,7 @@ describe('JobCommentComponent', () => {
       click('.jb-comment-submit-button');
 
       http.expectNone(api + '/7/comments');
-      expect(root.querySelector('jb-prompt')).not.toBeNull();
+      expect(root.querySelector('jb-prompt')).toBeNull();
     }));
 
     it('posts once on a double click and clears the saved draft', fakeAsync(() => {
@@ -177,7 +177,7 @@ describe('JobCommentComponent', () => {
       flushMicrotasks();
       fixture.detectChanges();
       expect(textarea.value).toBe('Draft');
-      expect(root.querySelector('jb-prompt')).not.toBeNull();
+      expect(root.querySelector('jb-prompt')).toBeNull();
     }));
   });
 
@@ -212,7 +212,7 @@ describe('JobCommentComponent', () => {
       flushMicrotasks();
       fixture.detectChanges();
       expect(root.textContent).toContain('Alice replied to Bob: Today');
-      expect(root.textContent).toContain('Only the owner can delete.');
+      expect(root.textContent).not.toContain('Only the owner can delete.');
     }));
   });
 });

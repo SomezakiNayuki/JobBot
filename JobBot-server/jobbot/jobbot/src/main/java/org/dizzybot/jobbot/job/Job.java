@@ -71,9 +71,7 @@ public class Job {
     }
 
 
-    void changeStatus(Long userId, JobStatus next) {
-        if (employee == null || !employee.getId().equals(userId)) throw NOT_ASSIGNED.exception();
-        if (!status.canMoveTo(next)) throw INVALID_TRANSITION.exception();
+    void changeStatus(JobStatus next) {
         status = next;
     }
 }

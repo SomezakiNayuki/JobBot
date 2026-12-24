@@ -15,7 +15,6 @@ import { JobSelectors } from 'src/app/features/jobs/store/job.selectors';
   templateUrl: './my-current-jobs.component.html',
 })
 export class MyCurrentJobsComponent {
-  readonly errors = this.store.selectSignal(JobSelectors.errors);
   readonly jobs = this.store.selectSignal(JobSelectors.myCurrentJobs);
 
   constructor(private readonly store: Store) {

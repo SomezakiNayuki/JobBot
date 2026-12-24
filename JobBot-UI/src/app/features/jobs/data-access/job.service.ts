@@ -12,7 +12,7 @@ import { dateToTime } from 'src/app/shared/utils/time.util';
 import Job, { JobView } from 'src/models/job.model';
 
 import { JobApiService } from './job-api.service';
-import { ImageSaveResult, JobImagesService } from './job-images.service';
+import { JobImagesService } from './job-images.service';
 
 const session = { withCredentials: true };
 
@@ -33,7 +33,7 @@ export class JobService {
     draft: JobDraft,
     changes: ImageChanges,
     id?: number
-  ): Promise<ImageSaveResult> {
+  ): Promise<void> {
     const user = this.user();
     if (!user) throw new Error('Sign in before saving a job.');
 
@@ -47,12 +47,11 @@ export class JobService {
         ? this.http.post<JobView>(this.jobApi.jobsURL, data, session)
         : this.http.put<JobView>(this.jobApi.jobURL(id), data, session)
     );
-    const result = await this.images.save(job.id, changes);
+    await this.images.save(job.id, changes);
     this.store.dispatch(JobActions.fetchJobs());
     if (this.user()?.id === user.id) {
       this.store.dispatch(JobActions.fetchMyPostedJobs({ userId: user.id }));
     }
-    return result;
   }
 
   private async loadJobs(url: string): Promise<Job[]> {

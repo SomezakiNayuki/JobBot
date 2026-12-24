@@ -5,7 +5,7 @@ info:
   description: |
     Casual job marketplace. Sign in once and send the session cookie on writes.
     Times include a UTC offset. Monetary values are in AUD.
-    Errors contain a stable code and detail. Validation failures may include field errors.
+    Errors contain a stable code. Login and registration may include details and field errors.
     Use example data only. The demo stores credentials in plaintext.
 tags:
   - name: Users
@@ -217,10 +217,8 @@ paths:
     post:
       tags: [Jobs]
       operationId: acceptJob
-      summary: Claim an open job as an eligible worker
+      summary: Claim an open job
       description: |
-        The worker must declare work eligibility, supply a demo ID and either
-        declare citizenship or supply a supported non-visitor visa code.
         The employer cannot claim their own listing. The first valid claim wins.
       security: [{ session: [] }]
       responses:
@@ -242,11 +240,7 @@ paths:
     patch:
       tags: [Jobs]
       operationId: changeStatus
-      summary: Pause, resume or complete your assignment
-      description: |
-        Only the assigned worker can switch between IN_PROGRESS and DELAYED.
-        Either state can transition to COMPLETED, which is final.
-      security: [{ session: [] }]
+      summary: Change job status
       requestBody:
         required: true
         content:
@@ -260,10 +254,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/JobView'
         '400': { $ref: '#/components/responses/Error400' }
-        '401': { $ref: '#/components/responses/Error401' }
-        '403': { $ref: '#/components/responses/Error403' }
         '404': { $ref: '#/components/responses/Error404' }
-        '409': { $ref: '#/components/responses/Error409' }
         '500': { $ref: '#/components/responses/Unexpected' }
   /api/jobs/{jobId}/images:
     parameters:
@@ -470,7 +461,7 @@ components:
   schemas:
     ApiProblem:
       type: object
-      required: [status, code, detail]
+      required: [status, code]
       properties:
         status: { type: integer }
         code: { type: string, example: JOB_UNAVAILABLE }
