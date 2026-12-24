@@ -1,6 +1,6 @@
 # JobBot
 
-JobBot is a Spring Boot backend for casual work. An employer posts a job with a fixed price and a deadline. Workers can ask questions, claim an open job and report progress. The database decides which claim succeeds if two workers act at once.
+JobBot is a Spring Boot backend for casual work. An employer posts a job with a fixed price and a start time. Workers can ask questions, claim an open job and report progress. The database decides which claim succeeds if two workers act at once.
 
 **Demo only.** Registration and login still store and compare plaintext passwords. Use fictional details and disposable passwords. Keep this service local until authentication has been hardened. Work eligibility is self-reported. Payments and outcomes have persistence models only.
 
@@ -8,7 +8,7 @@ JobBot is a Spring Boot backend for casual work. An employer posts a job with a 
 
 Use JDK 17 and MySQL 8. Run commands in the directory containing `pom.xml`.
 
-**The default development profile clears all mapped tables on every startup.** Hibernate recreates them from the entities. Flyway is disabled in development. Use a disposable local database only.
+The development profile uses Hibernate with Flyway disabled. Use a disposable local database. If you keep an existing schema with `ddl-auto: update`, follow the [database upgrade notes](docs/database.md#database-setup) before restarting.
 
 1. Start local MySQL with an existing `jobbot` database, or run `docker compose up -d --wait` for a local MySQL container.
 2. Launch `JobbotApplication` in IntelliJ or run `.\mvnw.cmd spring-boot:run` (`sh mvnw spring-boot:run` on macOS or Linux).
@@ -70,7 +70,7 @@ One deployable Java application groups code by feature. Controllers implement ge
 ```mermaid
 stateDiagram-v2
     [*] --> POSTING: Employer publishes
-    POSTING --> EXPIRED: Deadline passes
+    POSTING --> EXPIRED: Start time reached
     POSTING --> IN_PROGRESS: Worker claims
     IN_PROGRESS --> DELAYED: Worker pauses
     DELAYED --> IN_PROGRESS: Worker resumes
@@ -79,7 +79,7 @@ stateDiagram-v2
     COMPLETED --> [*]
 ```
 
-An unclaimed listing expires at its deadline, which defaults to the job start time. Reads derive expiry from the clock. A conditional database update checks availability, deadline and ownership before assigning a worker. Editing, deleting and changing status take a row lock for the duration of the transaction. Only the employer can change an open listing or remove an unassigned one.
+An unclaimed listing expires at its start time. A conditional database update checks the start time, assignment status and ownership before assigning a worker. Editing, deleting and changing status take a row lock for the duration of the transaction. Only the employer can edit a listing and its images, even after expiry or assignment. Only the employer can delete a listing, and only while it is unassigned.
 
 ## Build and test
 

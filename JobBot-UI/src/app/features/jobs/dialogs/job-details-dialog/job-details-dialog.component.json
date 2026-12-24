@@ -6,5 +6,9 @@
   "job-card-modal.error.accept": "Could not accept this job. Please try again.",
   "job-card-modal.error.status": "Could not update this job. Please try again.",
   "job-card-modal.error.save": "Could not save this job. Please try again.",
-  "job-card-modal.error.images": "Job saved, but some image changes failed. Reopen the job to review its images."
+  "job-card-modal.error.images": "Job saved, but some image changes failed. Reopen the job to review its images.",
+  "job-card-modal.error.delete": "Could not delete this job. Please try again.",
+  "jobs.error.load": "Could not load jobs. Please try again.",
+  "job-gallery.error.load": "Could not load images. Reopen the job to try again.",
+  "job-gallery.error.file": "Choose a JPEG or PNG file up to 10 MiB."
 }

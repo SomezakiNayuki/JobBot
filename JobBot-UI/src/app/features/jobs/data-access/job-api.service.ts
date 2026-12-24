@@ -6,80 +6,37 @@ import { BaseServerRoutesService } from 'src/app/core/api/base-server-routes.ser
   providedIn: 'root',
 })
 export class JobApiService extends BaseServerRoutesService {
-  private readonly BASE_URL: string = '/api/job';
+  readonly jobsURL = this.getBaseServerURL() + '/api/jobs';
 
-  constructor() {
-    super();
+  jobURL(jobId: number): string {
+    return this.jobsURL + '/' + jobId;
   }
 
-  public getCreateJobURL(): string {
-    return this.getBaseServerURL() + this.BASE_URL + '/create';
+  userJobsURL(userId: number, list: 'posted' | 'accepted'): string {
+    return this.getBaseServerURL() + '/api/users/' + userId + '/jobs/' + list;
   }
 
-  public getUpdateJobURL(): string {
-    return this.getBaseServerURL() + this.BASE_URL + '/update';
+  acceptURL(jobId: number): string {
+    return this.jobURL(jobId) + '/accept';
   }
 
-  public getGetJobsURL(): string {
-    return this.getBaseServerURL() + this.BASE_URL + '/get';
+  statusURL(jobId: number): string {
+    return this.jobURL(jobId) + '/status';
   }
 
-  public getDeleteJobURL(id: number): string {
-    return this.getBaseServerURL() + this.BASE_URL + '/delete/' + id;
+  imagesURL(jobId: number): string {
+    return this.jobURL(jobId) + '/images';
   }
 
-  public getGetPostedJobsByUserIdURL(userId: number): string {
-    return this.getBaseServerURL() + this.BASE_URL + '/get/' + userId;
+  imageURL(jobId: number, imageId: number): string {
+    return this.imagesURL(jobId) + '/' + imageId;
   }
 
-  public getGetCurrentJobsByUserIdURL(userId: number): string {
-    return `${this.getBaseServerURL()}${this.BASE_URL}/get/${userId}/accepted`;
+  commentsURL(jobId: number): string {
+    return this.jobURL(jobId) + '/comments';
   }
 
-  public getAcceptJobURL(jobId: number): string {
-    return `${this.getBaseServerURL()}${this.BASE_URL}/accept/${jobId}`;
-  }
-
-  public getSetJobStatusURL(jobId: number): string {
-    return `${this.getBaseServerURL()}${this.BASE_URL}/setStatus/${jobId}`;
-  }
-
-  public getGetJobDetailURL(id: number): string {
-    return this.getBaseServerURL() + this.BASE_URL + '/get/' + id;
-  }
-
-  public getUploadImageURL(id: number): string {
-    return this.getBaseServerURL() + this.BASE_URL + '/uploadImage/' + id;
-  }
-
-  public getDeleteJobImageURL(jobId: number, imageId: number): string {
-    return (
-      this.getBaseServerURL() +
-      this.BASE_URL +
-      '/deleteImage/' +
-      jobId +
-      '/' +
-      imageId
-    );
-  }
-
-  public getGetJobImageURL(id: number): string {
-    return this.getBaseServerURL() + this.BASE_URL + '/get/' + id + '/images';
-  }
-
-  public getCommentsURL(jobId: number): string {
-    return `${this.getBaseServerURL()}${this.BASE_URL}/get/${jobId}/comments`;
-  }
-
-  public getAddCommentURL(jobId: number): string {
-    return `${this.getBaseServerURL()}${this.BASE_URL}/addComment/${jobId}`;
-  }
-
-  public getDeleteCommentURL(
-    jobId: number,
-    userId: number,
-    commentId: number
-  ): string {
-    return `${this.getBaseServerURL()}${this.BASE_URL}/deleteComment/${jobId}/${userId}/${commentId}`;
+  commentURL(jobId: number, commentId: number): string {
+    return this.commentsURL(jobId) + '/' + commentId;
   }
 }

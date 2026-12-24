@@ -1,7 +1,12 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import {
+  HttpClient,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 
+import { sessionInterceptor } from './features/auth/data-access/session.interceptor';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { MainPageComponent } from 'src/app/layout/main-page/main-page.component';
@@ -35,7 +40,6 @@ export function HttpLoaderFactory(http: HttpClient) {
     MainPageComponent,
     AppRoutingModule,
     BrowserModule,
-    HttpClientModule,
 
     // ngx-bootstrap dependencies
     BrowserAnimationsModule,
@@ -56,7 +60,7 @@ export function HttpLoaderFactory(http: HttpClient) {
       },
     }),
   ],
-  providers: [],
+  providers: [provideHttpClient(withInterceptors([sessionInterceptor]))],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

@@ -1,6 +1,6 @@
 # Database design
 
-The default `dev` profile uses Hibernate `ddl-auto: create` and disables Flyway. Every startup drops and recreates mapped tables in the local `jobbot` database. Data remains until the next startup.
+The `dev` profile uses Hibernate and disables Flyway. Check `ddl-auto` in [application-dev.yaml](../src/main/resources/application-dev.yaml). With `create`, every startup recreates the mapped tables and clears their data. With `update`, Hibernate keeps existing tables and does not drop obsolete columns.
 
 ```mermaid
 erDiagram
@@ -35,16 +35,22 @@ For a new MySQL installation, create the development database once.
 CREATE DATABASE IF NOT EXISTS jobbot CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 ```
 
+For an existing Hibernate-managed development database with `ddl-auto: update`, stop the server and back up the database. If the old `job.expires_at` column exists, remove it once before restarting. The required column would otherwise prevent inserts. This preserves job rows and their start times.
+
+```sql
+ALTER TABLE job DROP COLUMN expires_at;
+```
+
 ## Production and legacy data
 
-The `prod` profile retains [Flyway V1](../src/main/resources/db/migration/V1__marketplace.sql) and Hibernate schema validation. Use a separate database for this profile. V1 expects an empty schema. Automatic baselining is disabled.
+The `prod` profile runs [Flyway V1](../src/main/resources/db/migration/V1__marketplace.sql) and [V2](../src/main/resources/db/migration/V2__use_job_start_time.sql) before Hibernate validates the schema. V2 removes the obsolete column and its check constraint automatically. Use a separate database for this profile. V1 expects an empty schema. Automatic baselining is disabled.
 
 If you need existing records, take a backup and rehearse the transfer on a copy. Several legacy fields require decisions before import.
 
 | Legacy data | Transfer considerations |
 | --- | --- |
 | Users and profiles | Check email uniqueness and field lengths. Resolve missing profile owners. The old registration code used `workEligible` as citizenship, so obtain a new declaration before permitting claims. |
-| Job listings | Preserve IDs. Translate ordinal statuses using the original enum order. Review null status against worker assignment. Convert local times to UTC using the original time zone. Choose deadlines no later than the start time. |
+| Job listings | Preserve IDs. Translate ordinal statuses using the original enum order. Review null status against worker assignment. Convert local times to UTC using the original time zone. |
 | Images and comments | Check job ownership and references. Map comment `user_id` to `author_id`. |
 | Outcomes | Reconcile `job.outcome_id` with `outcome.job_outcome` before creating the single unique job reference. |
 | Payments | Identify each job and map payer and payee user IDs to account IDs. Legacy payments lack a job reference. Reconcile balances and rounding before transferring them. |

@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
 
+import { apiErrorMessage } from 'src/app/core/api/api-error';
 import { UserSelectors } from 'src/app/features/auth/store/user.selectors';
 import { JobService } from 'src/app/features/jobs/data-access/job.service';
 import { TextareaComponent } from 'src/app/shared/ui/forms/textarea/textarea.component';
@@ -43,7 +44,7 @@ export class JobCommentComponent implements OnChanges {
   readonly user = this.store.selectSignal(UserSelectors.user);
   rows: CommentRow[] = [];
   post = new CommentDraft();
-  loadError = false;
+  loadError = '';
   loaded = false;
 
   constructor(
@@ -56,15 +57,16 @@ export class JobCommentComponent implements OnChanges {
     this.rows = [];
     this.post = new CommentDraft();
     this.loaded = false;
-    this.loadError = false;
+    this.loadError = '';
     try {
       const comments = await this.jobService.getComments(jobId);
       if (this.jobId === jobId) {
         this.rows = comments.map((comment) => new CommentRow(comment));
         this.loaded = true;
       }
-    } catch {
-      if (this.jobId === jobId) this.loadError = true;
+    } catch (error) {
+      if (this.jobId === jobId)
+        this.loadError = apiErrorMessage(error, 'job-comment.error.load');
     }
   }
 
@@ -84,7 +86,6 @@ export class JobCommentComponent implements OnChanges {
     try {
       const saved = await this.jobService.addComment(
         jobId,
-        user.id,
         content,
         row?.comment.author.id
       );
@@ -93,7 +94,7 @@ export class JobCommentComponent implements OnChanges {
       draft.text.reset();
       if (row) row.isReplyInputOpen = false;
     } catch (error) {
-      draft.error = this.errorKey(error.status, 'save');
+      draft.error = this.errorKey(error, 'save');
     } finally {
       draft.pending = false;
     }
@@ -106,18 +107,24 @@ export class JobCommentComponent implements OnChanges {
     row.pending = true;
     row.error = '';
     try {
-      await this.jobService.deleteComment(this.jobId, user.id, row.comment.id);
+      await this.jobService.deleteComment(this.jobId, row.comment.id);
       this.rows = this.rows.filter((item) => item !== row);
     } catch (error) {
-      row.error = this.errorKey(error.status, 'delete');
+      row.error = this.errorKey(error, 'delete');
     } finally {
       row.pending = false;
     }
   }
 
-  private errorKey(status: number, action: 'save' | 'delete'): string {
-    return status === 401 || status === 403
-      ? 'job-comment.error.session'
-      : `job-comment.error.${action}`;
+  private errorKey(
+    error: { status?: number },
+    action: 'save' | 'delete'
+  ): string {
+    return apiErrorMessage(
+      error,
+      error?.status === 401
+        ? 'job-comment.error.session'
+        : 'job-comment.error.' + action
+    );
   }
 }

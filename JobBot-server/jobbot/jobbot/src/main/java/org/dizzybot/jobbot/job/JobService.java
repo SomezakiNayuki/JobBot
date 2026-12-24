@@ -53,21 +53,19 @@ public class JobService {
 
     @Transactional
     public JobView replace(Long id, Long userId, JobInput input) {
-        Job job = lockEditable(id, userId);
+        Job job = lockOwned(id, userId);
         apply(job, input);
         return mapper.toView(job, clock.instant());
     }
 
     private void apply(Job job, JobInput input) {
         job.update(input.getTitle(), input.getPay(), input.getLocation(), input.getTime().toInstant(),
-                input.getExpiresAt() == null ? null : input.getExpiresAt().toInstant(),
                 input.getDescription(), clock.instant());
     }
 
     @Transactional
     public void delete(Long id, Long userId) {
-        Job job = lock(id);
-        job.requireOwner(userId);
+        Job job = lockOwned(id, userId);
         if (job.getEmployee() != null) throw JOB_UNAVAILABLE.exception();
         jobs.delete(job);
     }
@@ -89,9 +87,9 @@ public class JobService {
         return mapper.toView(job, clock.instant());
     }
 
-    Job lockEditable(Long id, Long userId) {
+    Job lockOwned(Long id, Long userId) {
         Job job = lock(id);
-        job.requireEditable(userId, clock.instant());
+        job.requireOwner(userId);
         return job;
     }
 

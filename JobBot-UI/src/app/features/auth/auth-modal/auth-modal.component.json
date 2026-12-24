@@ -6,8 +6,13 @@
   "auth-modal.form.placeholder.username": "Username",
   "auth-modal.form.placeholder.password": "Password",
   "auth-modal.form.placeholder.reEnterPassword": "Re-enter password",
-  "auth-modal.form.placeholder.reEnterPassword.mismatch": "Password re-enetered does not match",
-  "auth-modal.form.placeholder.workingRight": "Do you have unretricted working right?",
-  "auth-modal.form.placeholder.visaType": "Visa Type",
-  "auth-modal.form.placeholder.idCardNumber": "ID card number"
+  "auth-modal.form.placeholder.reEnterPassword.mismatch": "Passwords do not match.",
+  "auth-modal.form.placeholder.workingRight": "Are you eligible to work?",
+  "auth-modal.form.placeholder.visaType": "Visa code (0 for none)",
+  "auth-modal.form.placeholder.idCardNumber": "Demo ID number",
+  "auth-modal.form.placeholder.citizen": "Are you an Australian citizen?",
+  "auth-modal.error.login": "Could not sign in. Please try again.",
+  "auth-modal.error.register": "Could not register. Please try again.",
+  "auth-modal.error.fields": "Check the required fields and try again.",
+  "auth-modal.registerForm.back": "<-- Edit account details"
 }

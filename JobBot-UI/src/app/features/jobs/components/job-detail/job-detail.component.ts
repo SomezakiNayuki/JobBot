@@ -36,7 +36,7 @@ export class JobDetailComponent {
   };
 
   get currentStatus(): JobStatusEnum {
-    return this.job?.jobStatusEnum ?? JobStatusEnum.POSTING;
+    return this.job?.status ?? JobStatusEnum.POSTING;
   }
 
   public toggleStatusDropdown(): void {

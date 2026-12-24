@@ -23,15 +23,16 @@ class JobTests {
     }
 
     @Test
-    void listingIsAvailableBeforeDeadlineAndExpiredAtDeadline() {
+    void openListingIsExpiredFromItsStartTime() {
         update("10.50");
-        assertEquals(JobStatus.POSTING, job.statusAt(now));
-        assertTrue(job.availableAt(now));
+        assertEquals(JobStatus.POSTING, job.statusAt(start.minusNanos(1)));
+        assertTrue(job.availableAt(start.minusNanos(1)));
         assertEquals(JobStatus.EXPIRED, job.statusAt(start));
         assertFalse(job.availableAt(start));
+        assertEquals(JobStatus.EXPIRED, job.statusAt(start.plusSeconds(1)));
     }
 
     private void update(String pay) {
-        job.update("Moving", new BigDecimal(pay), "Sydney", start, null, "Move boxes", now);
+        job.update("Moving", new BigDecimal(pay), "Sydney", start, "Move boxes", now);
     }
 }

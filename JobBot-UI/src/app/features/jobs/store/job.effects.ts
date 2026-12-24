@@ -1,11 +1,23 @@
 import { Injectable } from '@angular/core';
 import { createEffect, ofType, Actions } from '@ngrx/effects';
-import { switchMap, map, from, takeUntil } from 'rxjs';
+import { catchError, of, switchMap, map, from, takeUntil } from 'rxjs';
 
+import { apiErrorMessage } from 'src/app/core/api/api-error';
 import { UserActions } from 'src/app/features/auth/store/user.action';
 import { JobService } from 'src/app/features/jobs/data-access/job.service';
 
 import { JobActions } from './job.actions';
+import { JobList } from './job.state';
+
+function reportFailure(list: JobList) {
+  return (error: unknown) =>
+    of(
+      JobActions.fetchFailed({
+        list,
+        message: apiErrorMessage(error, 'jobs.error.load'),
+      })
+    );
+}
 
 @Injectable()
 export class JobEffects {
@@ -14,7 +26,8 @@ export class JobEffects {
       ofType(JobActions.fetchJobs),
       switchMap(() =>
         from(this.jobService.getJobs()).pipe(
-          map((jobs) => JobActions.fetchJobsSuccess({ jobs }))
+          map((jobs) => JobActions.fetchJobsSuccess({ jobs })),
+          catchError(reportFailure('jobs'))
         )
       )
     )
@@ -28,7 +41,8 @@ export class JobEffects {
           takeUntil(this.actions$.pipe(ofType(UserActions.clearUser))),
           map((myPostedJobs) =>
             JobActions.fetchMyPostedJobsSuccess({ myPostedJobs })
-          )
+          ),
+          catchError(reportFailure('myPostedJobs'))
         )
       )
     )
@@ -42,7 +56,8 @@ export class JobEffects {
           takeUntil(this.actions$.pipe(ofType(UserActions.clearUser))),
           map((myCurrentJobs) =>
             JobActions.fetchMyCurrentJobsSuccess({ myCurrentJobs })
-          )
+          ),
+          catchError(reportFailure('myCurrentJobs'))
         )
       )
     )

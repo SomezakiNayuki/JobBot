@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 class MarketplacePersistenceTests {
     @Autowired UserRepository users;
+    @Autowired JobRepository jobs;
     @Autowired TestEntityManager em;
 
     @Test
@@ -58,10 +59,21 @@ class MarketplacePersistenceTests {
                 () -> em.persistAndFlush(new Payment(job, BigDecimal.ZERO, payer, payee)));
     }
 
+    @Test
+    void claimRequiresAStartTimeInTheFuture() {
+        Job job = listing();
+        var worker = users.save(new User("Alice", "password", "alice@example.org"));
+        Instant start = job.getTime();
+        assertEquals(0, jobs.claim(job.getId(), worker, start));
+        assertEquals(0, jobs.claim(job.getId(), worker, start.plusSeconds(1)));
+        assertEquals(1, jobs.claim(job.getId(), worker, start.minusSeconds(1)));
+        assertEquals(JobStatus.IN_PROGRESS, jobs.findById(job.getId()).orElseThrow().statusAt(start));
+    }
+
     private Job listing() {
         Job job = new Job(users.save(new User("Bob", "password", "bob@example.org")));
-        Instant now = Instant.now();
-        job.update("Help", BigDecimal.TEN, "Sydney", now.plusSeconds(90), null, "Boxes", now);
+        Instant now = Instant.parse("2030-01-01T00:00:00Z");
+        job.update("Help", BigDecimal.TEN, "Sydney", now.plusSeconds(90), "Boxes", now);
         return em.persist(job);
     }
 }

@@ -9,5 +9,7 @@
   "main-page.sidebar.button.profile": "My Profile",
   "main-page.sidebar.button.acceptedJobs": "My Current Jobs",
   "main-page.sidebar.button.postedJobs": "My Posted Jobs",
-  "main-page.sidebar.button.account": "Account"
+  "main-page.sidebar.button.account": "Account",
+  "main-page.error.restore": "Could not restore your session. Please sign in again.",
+  "main-page.error.logout": "Signed out locally. Could not end the server session."
 }

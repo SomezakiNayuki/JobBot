@@ -13,5 +13,6 @@
   "job-detail.status.EXPIRED": "Expired",
   "job-detail.status.IN_PROGRESS": "Ongoing",
   "job-detail.status.DELAYED": "Delay",
-  "job-detail.status.COMPLETED": "Completed"
+  "job-detail.status.COMPLETED": "Completed",
+  "job-detail.form.required": "Enter a title, pay, location, start date and time, and description."
 }

@@ -141,7 +141,7 @@ paths:
     put:
       tags: [Jobs]
       operationId: replaceJob
-      summary: Replace an open listing you own
+      summary: Replace a listing you own
       security: [{ session: [] }]
       requestBody:
         required: true
@@ -286,7 +286,7 @@ paths:
     post:
       tags: [Images]
       operationId: addImage
-      summary: Attach a JPEG or PNG up to 10 MiB to your open listing
+      summary: Attach a JPEG or PNG up to 10 MiB to your listing
       security: [{ session: [] }]
       requestBody:
         required: true
@@ -319,7 +319,7 @@ paths:
     delete:
       tags: [Images]
       operationId: deleteImage
-      summary: Remove an image from your open listing
+      summary: Remove an image from your listing
       security: [{ session: [] }]
       responses:
         '204':
@@ -527,12 +527,11 @@ components:
         title: { type: string, maxLength: 120, pattern: '^[\s\S]*\S[\s\S]*$' }
         pay: { type: number, minimum: 0.01, maximum: 9999999999.99, multipleOf: 0.01, example: 75.50 }
         location: { type: string, maxLength: 255, pattern: '^[\s\S]*\S[\s\S]*$' }
-        time: { type: string, format: date-time, description: Future start time with UTC offset, example: "2035-04-10T09:00:00+10:00" }
-        expiresAt: { type: string, format: date-time, description: Future claim deadline. Defaults to the start time. }
+        time: { type: string, format: date-time, description: Future start time with UTC offset. Unassigned listings expire at this instant., example: "2035-04-10T09:00:00+10:00" }
         description: { type: string, maxLength: 4000, pattern: '^[\s\S]*\S[\s\S]*$' }
     JobView:
       type: object
-      required: [id, employerId, title, pay, location, time, expiresAt, description, status, available]
+      required: [id, employerId, title, pay, location, time, description, status, available]
       properties:
         id: { type: integer, format: int64 }
         employerId: { type: integer, format: int64 }
@@ -541,7 +540,6 @@ components:
         pay: { type: number }
         location: { type: string }
         time: { type: string, format: date-time }
-        expiresAt: { type: string, format: date-time }
         description: { type: string }
         status: { type: string, enum: [TO_POST, POSTING, EXPIRED, IN_PROGRESS, DELAYED, COMPLETED] }
         available: { type: boolean }

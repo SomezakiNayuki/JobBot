@@ -17,7 +17,13 @@
   </a>
 
   <!-- AI search bar -->
+  <jb-prompt
+    class="jb-search"
+    *ngIf="sessionError() as error"
+    [prompt]="error | translate"
+  ></jb-prompt>
   <input
+    *ngIf="!sessionError()"
     class="form-control jb-search jb-bdr-r-10 jb-ft-clr-grey"
     [placeholder]="'main-page.navbar.searchBar' | translate"
   />

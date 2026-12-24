@@ -27,7 +27,7 @@ class ImageService {
 
     @Transactional
     public ImageView add(Long jobId, Long userId, byte[] bytes) {
-        Job job = jobs.lockEditable(jobId, userId);
+        Job job = jobs.lockOwned(jobId, userId);
         if (!startsWith(bytes, PNG) && !startsWith(bytes, JPEG)) throw INVALID_IMAGE.exception();
         JobImage saved = images.save(new JobImage(job, bytes));
         return new ImageView(saved.getId(), saved.getImage());
@@ -40,7 +40,7 @@ class ImageService {
 
     @Transactional
     public void delete(Long jobId, Long imageId, Long userId) {
-        jobs.lockEditable(jobId, userId);
+        jobs.lockOwned(jobId, userId);
         if (images.deleteByJobIdAndId(jobId, imageId) == 0) throw IMAGE_NOT_FOUND.exception();
     }
 }

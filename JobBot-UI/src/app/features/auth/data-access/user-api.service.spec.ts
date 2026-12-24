@@ -11,7 +11,7 @@ describe('UserApiService', () => {
   });
 
   it('looks up only the requested profile', () => {
-    expect(api.getGetUserURL(2)).toBe(base + '/get/2');
+    expect(api.getGetUserURL(2)).toBe(api.getBaseServerURL() + '/api/users/2');
     expect(api.getGetUserURL(2)).not.toBe(api.getGetUserURL(3));
   });
 });

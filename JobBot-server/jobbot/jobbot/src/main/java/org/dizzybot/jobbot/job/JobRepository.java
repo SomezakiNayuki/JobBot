@@ -22,7 +22,7 @@ public interface JobRepository extends JpaRepository<Job, Long> {
     @Query("""
             update Job j set j.employee = :worker, j.status = org.dizzybot.jobbot.job.JobStatus.IN_PROGRESS
             where j.id = :id and j.employee is null and j.employer <> :worker
-              and j.status = org.dizzybot.jobbot.job.JobStatus.POSTING and j.expiresAt > :now
+              and j.status = org.dizzybot.jobbot.job.JobStatus.POSTING and j.time > :now
             """)
     int claim(Long id, User worker, Instant now);
 }

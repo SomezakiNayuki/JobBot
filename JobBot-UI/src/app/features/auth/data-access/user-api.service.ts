@@ -25,6 +25,6 @@ export class UserApiService extends BaseServerRoutesService {
   }
 
   public getGetUserURL(id: number): string {
-    return this.getBaseServerURL() + this.BASE_URL + '/get/' + id;
+    return this.getBaseServerURL() + '/api/users/' + id;
   }
 }

@@ -30,9 +30,6 @@ public class Job {
     @Column(name = "starts_at", nullable = false)
     private Instant time;
 
-    @Column(nullable = false)
-    private Instant expiresAt;
-
     @Column(nullable = false, length = 4000)
     private String description;
 
@@ -51,20 +48,18 @@ public class Job {
     }
 
     void update(String title, BigDecimal pay, String location, Instant time,
-                Instant deadline, String description, Instant now) {
-        Instant expires = deadline == null ? time : deadline;
-        if (!expires.isAfter(now) || expires.isAfter(time)) throw INVALID_SCHEDULE.exception();
+                String description, Instant now) {
+        if (!time.isAfter(now)) throw INVALID_SCHEDULE.exception();
         if (pay.signum() <= 0 || pay.stripTrailingZeros().scale() > 2) throw INVALID_PAY.exception();
         this.title = title.strip();
         this.pay = pay;
         this.location = location.strip();
         this.time = time;
-        this.expiresAt = expires;
         this.description = description.strip();
     }
 
     public JobStatus statusAt(Instant now) {
-        return status == JobStatus.POSTING && !expiresAt.isAfter(now) ? JobStatus.EXPIRED : status;
+        return status == JobStatus.POSTING && !time.isAfter(now) ? JobStatus.EXPIRED : status;
     }
 
     public boolean availableAt(Instant now) {
@@ -75,10 +70,6 @@ public class Job {
         if (!employer.getId().equals(userId)) throw NOT_OWNER.exception();
     }
 
-    void requireEditable(Long userId, Instant now) {
-        requireOwner(userId);
-        if (!availableAt(now)) throw JOB_UNAVAILABLE.exception();
-    }
 
     void changeStatus(Long userId, JobStatus next) {
         if (employee == null || !employee.getId().equals(userId)) throw NOT_ASSIGNED.exception();

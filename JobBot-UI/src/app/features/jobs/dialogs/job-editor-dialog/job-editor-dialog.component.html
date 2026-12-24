@@ -12,7 +12,9 @@
     <div class="jb-job-detail-wrapper">
       <jb-prompt
         *ngIf="actionError"
-        [prompt]="actionError | translate"
+        [prompt]="
+          (actionError | translate) + (imageError ? ' ' + imageError : '')
+        "
       ></jb-prompt>
       <jb-job-form
         formId="job-editor"

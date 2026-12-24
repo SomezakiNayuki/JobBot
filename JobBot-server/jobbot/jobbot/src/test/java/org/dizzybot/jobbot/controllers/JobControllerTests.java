@@ -48,6 +48,21 @@ class JobControllerTests extends JobApiTest {
     }
 
     @Test
+    void onlyOwnerCanEditAssignedJobWithoutChangingAssignment() throws Exception {
+        mvc.perform(post(jobPath + "/accept").session(worker)).andExpect(status().isOk());
+        String updated = listing("Packing", Instant.now().plusSeconds(3600));
+        mvc.perform(put(jobPath).session(worker).contentType(APPLICATION_JSON).content(updated))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("NOT_OWNER"));
+        mvc.perform(put(jobPath).session(poster).contentType(APPLICATION_JSON).content(updated))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Packing"))
+                .andExpect(jsonPath("$.employeeId").value(id(worker)))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.available").value(false));
+        mvc.perform(delete(jobPath).session(poster)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("JOB_UNAVAILABLE"));
+    }
+
+    @Test
     void deleteJobAllowsOwnerAndRejectsMissingJob() throws Exception {
         mvc.perform(delete(jobPath).session(poster)).andExpect(status().isNoContent());
         mvc.perform(delete(jobPath).session(poster)).andExpect(status().isNotFound())

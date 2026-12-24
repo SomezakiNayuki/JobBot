@@ -30,7 +30,7 @@ describe('MainPageComponent', () => {
 
   it('keeps the current user visible when the session is restored', () => {
     const user = new User();
-    users.autoLogin.and.callFake(() => session.next(user));
+    users.autoLogin.and.callFake(async () => session.next(user));
 
     page.ngOnInit();
 

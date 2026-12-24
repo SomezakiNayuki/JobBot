@@ -6,7 +6,12 @@ import { JobReducer } from './job.reducer';
 
 describe('JobReducer', () => {
   const job = makeJob();
-  const state = { jobs: [job], myCurrentJobs: [job], myPostedJobs: [job] };
+  const state = {
+    errors: { jobs: '', myPostedJobs: '', myCurrentJobs: '' },
+    jobs: [job],
+    myCurrentJobs: [job],
+    myPostedJobs: [job],
+  };
   const status = JobStatusEnum.COMPLETED;
 
   const replacement = makeJob({ id: 8 });
@@ -72,8 +77,8 @@ describe('JobReducer', () => {
         JobActions.jobStatusUpdated({ jobId: job.id, status })
       );
 
-      expect(next.myCurrentJobs[0].jobStatusEnum).toBe(status);
-      expect(job.jobStatusEnum).toBe(JobStatusEnum.POSTING);
+      expect(next.myCurrentJobs[0].status).toBe(status);
+      expect(job.status).toBe(JobStatusEnum.POSTING);
     });
 
     it('leaves the list unchanged for an unknown job', () => {

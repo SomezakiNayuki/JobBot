@@ -28,7 +28,7 @@ A new `GET /jobs/{jobId}` returns an individual listing.
 - Send the session cookie on writes. Cross-origin Angular requests should use `withCredentials: true`. Set `FRONTEND_ORIGIN` to the exact UI origin.
 - Remove actor IDs from posting, accepting and commenting requests. The server uses the session. Claiming a job takes an empty body. A reply can still specify `replyToUserId`.
 - Registration keeps `workEligible` as a self-declaration. Set `citizen` separately. A worker must supply a fictional ID and either declare citizenship or supply a supported non-visitor visa code. Other users can still post jobs.
-- Use ISO 8601 timestamps with an offset. Responses use UTC. `expiresAt` defaults to `time`. Pay is a positive number with at most two decimal places.
+- Use ISO 8601 timestamps with an offset. Responses use UTC. An unassigned job becomes `EXPIRED` when its start time is reached. Pay is a positive number with at most two decimal places.
 - Job writes return the job directly. Read `id`, `status` (formerly `jobStatusEnum`), `employerId`, `employeeId` and `available` from the job object. Use the path for IDs on updates.
 - Comment and image creation return HTTP 201 with the resource directly. Send uploads as multipart field `file`. The server checks JPEG or PNG signatures and caps individual files at 10 MiB. Image responses encode bytes as base64.
 - Deletes and logout return HTTP 204 with an empty body. Public user responses include only `id` and `username`.

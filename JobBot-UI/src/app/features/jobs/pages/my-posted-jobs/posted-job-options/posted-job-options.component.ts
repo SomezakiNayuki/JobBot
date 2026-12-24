@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
@@ -10,6 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
   styleUrls: ['./posted-job-options.component.css'],
 })
 export class PostedJobOptionsComponent {
+  @Input({ required: true }) canEdit: boolean;
   @Output() readonly edit = new EventEmitter<void>();
 
   @Output() readonly remove = new EventEmitter<void>();

@@ -65,8 +65,17 @@ describe('JobDetailsDialogComponent', () => {
       const duplicate = dialog.acceptJob();
       expect(close).not.toHaveBeenCalled();
       await Promise.all([first, duplicate]);
-      expect(service.acceptJob).toHaveBeenCalledOnceWith(7, 2);
+      expect(service.acceptJob).toHaveBeenCalledOnceWith(7);
       expect(close).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows eligibility errors without prompting the worker to sign in again', async () => {
+      service.acceptJob.and.rejectWith({
+        status: 403,
+        error: { code: 'NOT_ELIGIBLE', detail: 'Check eligibility.' },
+      });
+      await dialog.acceptJob();
+      expect(dialog.actionError).toBe('Check eligibility.');
     });
 
     it('stays open if another worker took the job', async () => {
@@ -91,23 +100,26 @@ describe('JobDetailsDialogComponent', () => {
   describe('changeStatus', () => {
     beforeEach(() => {
       dialog.statusMode = 'editable';
-      dialog.show(makeJob({ employeeId: 2 }));
+      dialog.show(
+        makeJob({ employeeId: 2, status: JobStatusEnum.IN_PROGRESS })
+      );
     });
 
     it('updates the job after the assigned worker saves', async () => {
-      service.setJobStatus.and.resolveTo();
+      service.setJobStatus.and.resolveTo(JobStatusEnum.COMPLETED);
       await dialog.changeStatus(JobStatusEnum.COMPLETED);
       expect(service.setJobStatus).toHaveBeenCalledWith(
         7,
         JobStatusEnum.COMPLETED
       );
-      expect(dialog.job.jobStatusEnum).toBe(JobStatusEnum.COMPLETED);
+      expect(dialog.job.status).toBe(JobStatusEnum.COMPLETED);
+      expect(dialog.canChangeStatus).toBeFalse();
     });
 
     it('keeps the old status if the session expires', async () => {
       service.setJobStatus.and.rejectWith({ status: 401 });
       await dialog.changeStatus(JobStatusEnum.DELAYED);
-      expect(dialog.job.jobStatusEnum).toBe(JobStatusEnum.POSTING);
+      expect(dialog.job.status).toBe(JobStatusEnum.IN_PROGRESS);
       expect(dialog.actionError).toBe('job-card-modal.error.session');
     });
 

@@ -69,11 +69,20 @@ describe('JobEditorDialogComponent', () => {
 
     it('prevents a duplicate post when only image uploads failed', async () => {
       editor.show();
-      service.saveJob.and.resolveTo({ imagesSaved: false });
+      service.saveJob.and.resolveTo({
+        imagesSaved: false,
+        imageError: {
+          error: {
+            code: 'INVALID_IMAGE',
+            detail: 'Upload a JPEG or PNG image.',
+          },
+        },
+      });
       await editor.save(jobDraft);
       await editor.save(jobDraft);
       expect(service.saveJob).toHaveBeenCalledTimes(1);
       expect(editor.actionError).toBe('job-card-modal.error.images');
+      expect(editor.imageError).toBe('Upload a JPEG or PNG image.');
       expect(close).not.toHaveBeenCalled();
     });
   });
